@@ -12,15 +12,11 @@ sources:
   - resource: "https://github.com/haichi-co/.github/blob/main/.github/ISSUE_TEMPLATE/bug.yml"
     x-haichi-git-blob: "a00804c2b253c87019e9c01b7260f3fdd31755ad"
   - resource: "https://github.com/haichi-co/.github/blob/main/.github/ISSUE_TEMPLATE/decision.yml"
-    x-haichi-git-blob: "146d973fd8b3e22a5ae6924eface3d9e90ffc9be"
-  - resource: "https://github.com/haichi-co/.github/blob/main/.github/ISSUE_TEMPLATE/feature.yml"
-    x-haichi-git-blob: "19587c4eebfd93dd2f1e0bf2fcaa8b70e196d87b"
-  - resource: "https://github.com/haichi-co/.github/blob/main/.github/ISSUE_TEMPLATE/task.yml"
-    x-haichi-git-blob: "db9dc165cde83b8cd26a5e73081a3f261285d857"
+    x-haichi-git-blob: "0d78fc0f5560c5cabfae52f80b270d9d6e46db96"
   - resource: "https://github.com/haichi-co/.github/blob/main/src/issue-lifecycle-contract.test.ts"
     x-haichi-git-blob: "34658f92269d0e5880f5514ce2488cc85a323a6e"
 ---
 
 # Issue lifecycle
 
-For GitHub-native research, decisions, planning, and implementation, consult the [canonical issue-lifecycle skill](https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/SKILL.md). Its [Decision reference](https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/references/decisions.md) defines the portable approval mechanism, while its [task-readiness reference](https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/references/task-readiness.md) helps form executable leaves. The [contract test](https://github.com/haichi-co/.github/blob/main/src/issue-lifecycle-contract.test.ts) keeps the mechanism canonical. These files govern skill-driven execution; the issue forms define the corresponding GitHub input surfaces.
+For GitHub-native research, decisions, planning, and implementation, consult the [canonical issue-lifecycle skill](https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/SKILL.md). Its [Decision reference](https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/references/decisions.md) defines the portable approval mechanism, while its [task-readiness reference](https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/references/task-readiness.md) helps form executable leaves. The [contract test](https://github.com/haichi-co/.github/blob/main/src/issue-lifecycle-contract.test.ts) keeps the mechanism canonical. These files govern skill-driven execution; the Bug and Decision forms provide lightweight GitHub input surfaces. Task and Feature remain native issue types without dedicated forms. The forms are starting points, not substitutes for the decision mechanism or the implementation-readiness checklist.
