@@ -1,0 +1,2 @@
+# Preserve the transport's exact LF/UTF-8 bytes on Windows checkouts.
+* text eol=lf

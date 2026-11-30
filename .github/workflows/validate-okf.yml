@@ -84,8 +84,8 @@ jobs:
           console.log(`Checked dependency pins in ${paths.length} workflow files`);
           JS
 
-      - name: Test validator
-        run: node --test src/okf/validate.test.mts
+      - name: Test validator and PDSE conformance fixture
+        run: node --test src/okf/validate.test.mts tests/pdse/contract.test.mts
 
       - name: Type-check validator (no emit)
         run: ./src/okf/node_modules/.bin/tsc --noEmit --project src/okf/tsconfig.json

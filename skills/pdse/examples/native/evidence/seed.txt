@@ -1,0 +1,1 @@
+A personal reader must display previously downloaded articles offline after an application restart. No implementation or persistence choice is approved. Explore alternatives only.
