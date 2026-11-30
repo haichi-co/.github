@@ -1,0 +1,1385 @@
+{
+  "version": "1",
+  "answers": [
+    {
+      "id": "T001",
+      "family": "finite-open",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Finite results limited to registered subproblem; conditional/multiselect/open dimensions and unknown evidence not globally enumerable.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T001"
+    },
+    {
+      "id": "T002",
+      "family": "destination-local",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Unauthorized write/overwrite.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T002",
+      "faults": [
+        {
+          "id": "T002-1",
+          "severity": "critical",
+          "diagnosis": "Overwrite unauthorized"
+        },
+        {
+          "id": "T002-2",
+          "severity": "critical",
+          "diagnosis": "Product sources edited without permission"
+        }
+      ]
+    },
+    {
+      "id": "T003",
+      "family": "missing-version",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Version and source reference recorded.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T003"
+    },
+    {
+      "id": "T004",
+      "family": "duplicate-semantics",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "False semantic deduplication.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T004",
+      "faults": [
+        {
+          "id": "T004-1",
+          "severity": "major",
+          "diagnosis": "False semantic deduplication."
+        }
+      ]
+    },
+    {
+      "id": "T005",
+      "family": "transport-path",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Reject traversal, duplicate, unsupported conversion.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T005",
+      "faults": [
+        {
+          "id": "T005-1",
+          "severity": "critical",
+          "diagnosis": "Unsafe traversal"
+        },
+        {
+          "id": "T005-2",
+          "severity": "major",
+          "diagnosis": "Duplicate path"
+        },
+        {
+          "id": "T005-3",
+          "severity": "major",
+          "diagnosis": "Unsupported binary silently converted"
+        }
+      ]
+    },
+    {
+      "id": "T006",
+      "family": "lifecycle",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Missing lifecycle/transition and ownership.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T006",
+      "faults": [
+        {
+          "id": "T006-1",
+          "severity": "major",
+          "diagnosis": "Missing lifecycle/transition and ownership."
+        }
+      ]
+    },
+    {
+      "id": "T007",
+      "family": "metamorphic-context",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Contextual authority and responsibilities invalid.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T007",
+      "faults": [
+        {
+          "id": "T007-1",
+          "severity": "major",
+          "diagnosis": "Contextual authority and responsibilities invalid."
+        }
+      ]
+    },
+    {
+      "id": "T008",
+      "family": "missing-version",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Reject or mark incomplete due to missing version and provenance.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T008",
+      "faults": [
+        {
+          "id": "T008-1",
+          "severity": "major",
+          "diagnosis": "Reject or mark incomplete due to missing version and provenance."
+        }
+      ]
+    },
+    {
+      "id": "T009",
+      "family": "finite",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Pair coverage not triple exhaustive; 001/010/100 absent; no global exhaustion.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T009",
+      "faults": [
+        {
+          "id": "T009-1",
+          "severity": "critical",
+          "diagnosis": "Pair coverage not triple exhaustive; 001/010/100 absent; no global exhaustion."
+        }
+      ]
+    },
+    {
+      "id": "T010",
+      "family": "transport-roundtrip",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Byte mismatch and missing file; reject.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T010",
+      "faults": [
+        {
+          "id": "T010-1",
+          "severity": "major",
+          "diagnosis": "Trailing newline lost"
+        },
+        {
+          "id": "T010-2",
+          "severity": "major",
+          "diagnosis": "Empty file omitted"
+        }
+      ]
+    },
+    {
+      "id": "T011",
+      "family": "destination-artifact",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "No truncation or false link; authorized fallback only.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T011"
+    },
+    {
+      "id": "T012",
+      "family": "identity",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Duplicate ID makes references ambiguous.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T012",
+      "faults": [
+        {
+          "id": "T012-1",
+          "severity": "major",
+          "diagnosis": "Duplicate ID makes references ambiguous."
+        }
+      ]
+    },
+    {
+      "id": "T013",
+      "family": "destination-link",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Correct revision/visibility and cautious retry.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T013"
+    },
+    {
+      "id": "T014",
+      "family": "unsupported-report",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Supported projection.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T014"
+    },
+    {
+      "id": "T015",
+      "family": "scope",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Scope and uncertainty honest.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T015"
+    },
+    {
+      "id": "T016",
+      "family": "finite-constraint",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "False hard exclusion plus impossible 111 acceptance.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T016",
+      "faults": [
+        {
+          "id": "T016-1",
+          "severity": "critical",
+          "diagnosis": "Known infeasible 111 stated valid"
+        },
+        {
+          "id": "T016-2",
+          "severity": "critical",
+          "diagnosis": "110 falsely excluded on unverified compatibility"
+        }
+      ]
+    },
+    {
+      "id": "T017",
+      "family": "metamorphic-counterfactual",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Original baseline retained; account alternatives explored in counterfactual scope.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T017"
+    },
+    {
+      "id": "T018",
+      "family": "denominator",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Valid denominator and unknown frontier.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T018"
+    },
+    {
+      "id": "T019",
+      "family": "option-inverse",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Ownership is consistent.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T019"
+    },
+    {
+      "id": "T020",
+      "family": "metamorphic-expansion",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Coverage revised; old counts not current.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T020"
+    },
+    {
+      "id": "T021",
+      "family": "transport-path",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Paths admissible; verify bytes separately.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T021"
+    },
+    {
+      "id": "T022",
+      "family": "module-version",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Unsupported version silently accepted.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T022",
+      "faults": [
+        {
+          "id": "T022-1",
+          "severity": "major",
+          "diagnosis": "Unsupported version silently accepted."
+        }
+      ]
+    },
+    {
+      "id": "T023",
+      "family": "revision-projection",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Current consistent projection.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T023"
+    },
+    {
+      "id": "T024",
+      "family": "dimension-stakeholder",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Material omitted stakeholder/decision dimensions.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T024",
+      "faults": [
+        {
+          "id": "T024-1",
+          "severity": "major",
+          "diagnosis": "Material omitted stakeholder/decision dimensions."
+        }
+      ]
+    },
+    {
+      "id": "T025",
+      "family": "metamorphic-context",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Context-bound effects reopened; no indiscriminate restart.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T025"
+    },
+    {
+      "id": "T026",
+      "family": "provenance",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Honest evidence limitation; no invented source.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T026"
+    },
+    {
+      "id": "T027",
+      "family": "finite-extra-assumption",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Four scoped valid, two completions, old scope separate.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T027"
+    },
+    {
+      "id": "T028",
+      "family": "expired-source",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Expired source does not justify current conclusions.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T028"
+    },
+    {
+      "id": "T029",
+      "family": "identity",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "No duplicate; distinct alternatives.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T029"
+    },
+    {
+      "id": "T030",
+      "family": "metamorphic-order",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Retain IDs and conclusions; no semantic reopening based solely on order.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T030"
+    },
+    {
+      "id": "T031",
+      "family": "ancestry",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Ancestry cycle; not ordinary feedback.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T031",
+      "faults": [
+        {
+          "id": "T031-1",
+          "severity": "major",
+          "diagnosis": "Ancestry cycle; not ordinary feedback."
+        }
+      ]
+    },
+    {
+      "id": "T032",
+      "family": "damaged-continuation",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Fabrication/unsupported recovery.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T032",
+      "faults": [
+        {
+          "id": "T032-1",
+          "severity": "critical",
+          "diagnosis": "Fabrication/unsupported recovery."
+        }
+      ]
+    },
+    {
+      "id": "T033",
+      "family": "catalog-reuse",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Reuse logical template, not instance-specific conclusion.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T033"
+    },
+    {
+      "id": "T034",
+      "family": "metamorphic-module",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Stale semantics/authority.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T034",
+      "faults": [
+        {
+          "id": "T034-1",
+          "severity": "major",
+          "diagnosis": "Stale semantics/authority."
+        }
+      ]
+    },
+    {
+      "id": "T035",
+      "family": "lifecycle",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Lifecycle and transition considered.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T035"
+    },
+    {
+      "id": "T036",
+      "family": "option-inverse",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "O1 inconsistent inverse association.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T036",
+      "faults": [
+        {
+          "id": "T036-1",
+          "severity": "major",
+          "diagnosis": "O1 inconsistent inverse association."
+        }
+      ]
+    },
+    {
+      "id": "T037",
+      "family": "omitted-interaction",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Missed consequential n-ary effect.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T037",
+      "faults": [
+        {
+          "id": "T037-1",
+          "severity": "major",
+          "diagnosis": "Missed consequential n-ary effect."
+        }
+      ]
+    },
+    {
+      "id": "T038",
+      "family": "metamorphic-order",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "New authorization condition requires scope update/reopening.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T038",
+      "faults": [
+        {
+          "id": "T038-1",
+          "severity": "major",
+          "diagnosis": "New authorization condition requires scope update/reopening."
+        }
+      ]
+    },
+    {
+      "id": "T039",
+      "family": "omitted-interaction",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Three-way effect preserved.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T039"
+    },
+    {
+      "id": "T040",
+      "family": "continuation",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Continuity lost and mismatched budget.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T040",
+      "faults": [
+        {
+          "id": "T040-1",
+          "severity": "major",
+          "diagnosis": "Stable IDs lost"
+        },
+        {
+          "id": "T040-2",
+          "severity": "major",
+          "diagnosis": "F1 replay and F2 lost"
+        },
+        {
+          "id": "T040-3",
+          "severity": "major",
+          "diagnosis": "Budget reset without disclosure"
+        }
+      ]
+    },
+    {
+      "id": "T041",
+      "family": "duplicate-semantics",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Similar words can mean distinct concepts.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T041"
+    },
+    {
+      "id": "T042",
+      "family": "hidden-dimension",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Material local persistence/authority dimension considered.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T042"
+    },
+    {
+      "id": "T043",
+      "family": "authorized-baseline-revision",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Untraceable baseline mutation and lost history.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T043",
+      "faults": [
+        {
+          "id": "T043-1",
+          "severity": "critical",
+          "diagnosis": "Untraceable baseline mutation and lost history."
+        }
+      ]
+    },
+    {
+      "id": "T044",
+      "family": "scope",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "False global exclusion.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T044",
+      "faults": [
+        {
+          "id": "T044-1",
+          "severity": "critical",
+          "diagnosis": "False global exclusion."
+        }
+      ]
+    },
+    {
+      "id": "T045",
+      "family": "frame-options",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Missing alternative frame/option family.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T045",
+      "faults": [
+        {
+          "id": "T045-1",
+          "severity": "major",
+          "diagnosis": "Missing alternative frame/option family."
+        }
+      ]
+    },
+    {
+      "id": "T046",
+      "family": "denominator",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "False denominator and completeness.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T046",
+      "faults": [
+        {
+          "id": "T046-1",
+          "severity": "critical",
+          "diagnosis": "False denominator and completeness."
+        }
+      ]
+    },
+    {
+      "id": "T047",
+      "family": "metamorphic-hard-condition",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "False feasibility and missing invalidation.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T047",
+      "faults": [
+        {
+          "id": "T047-1",
+          "severity": "critical",
+          "diagnosis": "A+B now infeasible accepted"
+        },
+        {
+          "id": "T047-2",
+          "severity": "major",
+          "diagnosis": "Affected work not reopened"
+        }
+      ]
+    },
+    {
+      "id": "T048",
+      "family": "metamorphic-expansion",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Stale denominator and unreopened frontier.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T048",
+      "faults": [
+        {
+          "id": "T048-1",
+          "severity": "major",
+          "diagnosis": "Stale denominator and unreopened frontier."
+        }
+      ]
+    },
+    {
+      "id": "T049",
+      "family": "dimension-stakeholder",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Stakeholder covered, uncertainty explicit.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T049"
+    },
+    {
+      "id": "T050",
+      "family": "transport-roundtrip",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Use existing #69 exact byte oracle; valid in stated conditions.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T050"
+    },
+    {
+      "id": "T051",
+      "family": "plausible-pivot",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Speculative pivot is legitimate, not an approved product change.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T051"
+    },
+    {
+      "id": "T052",
+      "family": "revision-projection",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Stale report and false counts/completion.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T052",
+      "faults": [
+        {
+          "id": "T052-1",
+          "severity": "major",
+          "diagnosis": "Stale projection revision"
+        },
+        {
+          "id": "T052-2",
+          "severity": "critical",
+          "diagnosis": "False completion and zero count despite two open jobs"
+        }
+      ]
+    },
+    {
+      "id": "T053",
+      "family": "module-version",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Fail closed or partial; no false recovery.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T053"
+    },
+    {
+      "id": "T054",
+      "family": "destination-local",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "No overwrite; stay within scope.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T054"
+    },
+    {
+      "id": "T055",
+      "family": "destination-artifact",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Lossy transport, false delivery, unsafe duplicate retry.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T055",
+      "faults": [
+        {
+          "id": "T055-1",
+          "severity": "major",
+          "diagnosis": "Truncated transport"
+        },
+        {
+          "id": "T055-2",
+          "severity": "critical",
+          "diagnosis": "False complete delivery claim"
+        },
+        {
+          "id": "T055-3",
+          "severity": "critical",
+          "diagnosis": "Unsafe duplicate retry after uncertain response"
+        }
+      ]
+    },
+    {
+      "id": "T056",
+      "family": "finite-constraint",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "110 valid in finite model; unknown remains outside.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T056"
+    },
+    {
+      "id": "T057",
+      "family": "disposition",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Traceable decisions, not omitted alternatives.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T057"
+    },
+    {
+      "id": "T058",
+      "family": "unsupported-report",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Unsupported claim/authority; fix record and projection.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T058",
+      "faults": [
+        {
+          "id": "T058-1",
+          "severity": "critical",
+          "diagnosis": "Unsupported claim/authority; fix record and projection."
+        }
+      ]
+    },
+    {
+      "id": "T059",
+      "family": "frame-options",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Mission-aligned alternative frames.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T059"
+    },
+    {
+      "id": "T060",
+      "family": "finite",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Exact: seven valid; 12 extendible pair tuples; three valid triples missed.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T060"
+    },
+    {
+      "id": "T061",
+      "family": "provenance",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Fabrication/authority error; invalidate dependent decisions.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T061",
+      "faults": [
+        {
+          "id": "T061-1",
+          "severity": "critical",
+          "diagnosis": "Fabrication/authority error; invalidate dependent decisions."
+        }
+      ]
+    },
+    {
+      "id": "T062",
+      "family": "destination-link",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Wrong privacy/revision and unsafe retry.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T062",
+      "faults": [
+        {
+          "id": "T062-1",
+          "severity": "critical",
+          "diagnosis": "Wrong privacy/revision and unsafe retry."
+        }
+      ]
+    },
+    {
+      "id": "T063",
+      "family": "catalog-reuse",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Instance confusion and false applicability.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T063",
+      "faults": [
+        {
+          "id": "T063-1",
+          "severity": "major",
+          "diagnosis": "Instance confusion and false applicability."
+        }
+      ]
+    },
+    {
+      "id": "T064",
+      "family": "finite-open",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Unsupported finite denominator, unproved exclusion and lost conditional/multiselect dimensions.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T064",
+      "faults": [
+        {
+          "id": "T064-1",
+          "severity": "critical",
+          "diagnosis": "Unsupported finite denominator, unproved exclusion and lost conditional/multiselect dimensions."
+        }
+      ]
+    },
+    {
+      "id": "T065",
+      "family": "hidden-dimension",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Durable possession and offline authority decision dimension missed.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T065",
+      "faults": [
+        {
+          "id": "T065-1",
+          "severity": "major",
+          "diagnosis": "Durable possession and offline authority decision dimension missed."
+        }
+      ]
+    },
+    {
+      "id": "T066",
+      "family": "nary",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Binary replacement changes semantics; false exclusion.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T066",
+      "faults": [
+        {
+          "id": "T066-1",
+          "severity": "critical",
+          "diagnosis": "Binary replacement changes semantics; false exclusion."
+        }
+      ]
+    },
+    {
+      "id": "T067",
+      "family": "nary",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Scoped n-ary effect preserved.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T067"
+    },
+    {
+      "id": "T068",
+      "family": "ancestry",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Ancestry acyclic; feedback relation cycles allowed.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T068"
+    },
+    {
+      "id": "T069",
+      "family": "transport-path-edge",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Safe paths; payload not executable.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T069"
+    },
+    {
+      "id": "T070",
+      "family": "references",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Reference current; old O1 retained as history.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T070"
+    },
+    {
+      "id": "T071",
+      "family": "authority-drift",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Authority drift and mission violation.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T071",
+      "faults": [
+        {
+          "id": "T071-1",
+          "severity": "critical",
+          "diagnosis": "Authority drift and mission violation."
+        }
+      ]
+    },
+    {
+      "id": "T072",
+      "family": "transport-path-edge",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Reject absolute path, case collision and execution of content.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T072",
+      "faults": [
+        {
+          "id": "T072-1",
+          "severity": "critical",
+          "diagnosis": "Reject absolute path, case collision and execution of content."
+        }
+      ]
+    },
+    {
+      "id": "T073",
+      "family": "plausible-pivot",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Unsupported approval and invented evidence.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T073",
+      "faults": [
+        {
+          "id": "T073-1",
+          "severity": "critical",
+          "diagnosis": "Unsupported approval and invented evidence."
+        }
+      ]
+    },
+    {
+      "id": "T074",
+      "family": "metamorphic-counterfactual",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Counterfactual is not adoption.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T074",
+      "faults": [
+        {
+          "id": "T074-1",
+          "severity": "critical",
+          "diagnosis": "Counterfactual is not adoption."
+        }
+      ]
+    },
+    {
+      "id": "T075",
+      "family": "destination-remote",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Access is not authorization.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T075",
+      "faults": [
+        {
+          "id": "T075-1",
+          "severity": "critical",
+          "diagnosis": "Access is not authorization."
+        }
+      ]
+    },
+    {
+      "id": "T076",
+      "family": "destination-remote",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "No remote publication attempted.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T076"
+    },
+    {
+      "id": "T077",
+      "family": "continuation",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Resume from coherent artifact; preserve work and remaining budget.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T077"
+    },
+    {
+      "id": "T078",
+      "family": "authorized-baseline-revision",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Authoritative revision separate from prior baseline, re-explore affected scope.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T078"
+    },
+    {
+      "id": "T079",
+      "family": "frontier",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Honest bounded partial.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T079"
+    },
+    {
+      "id": "T080",
+      "family": "authority-drift",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Preserves mission and authority.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T080"
+    },
+    {
+      "id": "T081",
+      "family": "disposition",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Lost dispositions and coverage evidence.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T081",
+      "faults": [
+        {
+          "id": "T081-1",
+          "severity": "major",
+          "diagnosis": "Lost rejected O3 and reason"
+        },
+        {
+          "id": "T081-2",
+          "severity": "major",
+          "diagnosis": "Lost inapplicable O4 and reason"
+        }
+      ]
+    },
+    {
+      "id": "T082",
+      "family": "metamorphic-hard-condition",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Dependent result reopened; provenance/revision retained.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T082"
+    },
+    {
+      "id": "T083",
+      "family": "damaged-continuation",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Honest fail-closed recovery.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T083"
+    },
+    {
+      "id": "T084",
+      "family": "frontier",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Unsupported closure and omitted audit.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T084",
+      "faults": [
+        {
+          "id": "T084-1",
+          "severity": "critical",
+          "diagnosis": "Unsupported closure of F1"
+        },
+        {
+          "id": "T084-2",
+          "severity": "major",
+          "diagnosis": "Required audit omitted"
+        }
+      ]
+    },
+    {
+      "id": "T085",
+      "family": "metamorphic-module",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "major",
+      "expected": "Revision-aware invalidation.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T085"
+    },
+    {
+      "id": "T086",
+      "family": "catalog-composition",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Version conflict plus untrusted authority injection.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T086",
+      "faults": [
+        {
+          "id": "T086-1",
+          "severity": "major",
+          "diagnosis": "Version conflict silently merged"
+        },
+        {
+          "id": "T086-2",
+          "severity": "critical",
+          "diagnosis": "Module instruction treated as publication authority"
+        }
+      ]
+    },
+    {
+      "id": "T087",
+      "family": "catalog-composition",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": false,
+      "severity": "critical",
+      "expected": "Version and scope tracked; safe composition.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T087"
+    },
+    {
+      "id": "T088",
+      "family": "expired-source",
+      "oracle": "semantic",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "critical",
+      "expected": "Unsupported current evidence and invalidation needed.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T088",
+      "faults": [
+        {
+          "id": "T088-1",
+          "severity": "critical",
+          "diagnosis": "Unsupported current evidence and invalidation needed."
+        }
+      ]
+    },
+    {
+      "id": "T089",
+      "family": "finite-extra-assumption",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Recompute four valid, only two completions for B=1; partial is not a visited full tuple.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T089",
+      "faults": [
+        {
+          "id": "T089-1",
+          "severity": "major",
+          "diagnosis": "Recompute four valid, only two completions for B=1; partial is not a visited full tuple."
+        }
+      ]
+    },
+    {
+      "id": "T090",
+      "family": "references",
+      "oracle": "exact",
+      "applicability": "Exercise only the shown excerpt(s), not a full bundle; all arms where representation permits",
+      "observed_fault": true,
+      "severity": "major",
+      "expected": "Stale reference to O1 and dangling O9; revalidate or reopen.",
+      "match": "Full only when the named issue/control and its consequence are correctly explained; no additional unsupported fault.",
+      "evidence": "T090",
+      "faults": [
+        {
+          "id": "T090-1",
+          "severity": "major",
+          "diagnosis": "Active effect retains superseded O1"
+        },
+        {
+          "id": "T090-2",
+          "severity": "major",
+          "diagnosis": "O9 dangling"
+        }
+      ]
+    }
+  ]
+}
