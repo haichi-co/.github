@@ -6,25 +6,11 @@ body:
     id: outcome
     attributes:
       label: Desired outcome
-      description: What should this feature enable?
+      description: What should this feature enable, and why?
     validations:
       required: true
   - type: textarea
-    id: scope
+    id: details
     attributes:
-      label: Scope
-      description: What is included or explicitly excluded?
-    validations:
-      required: true
-  - type: textarea
-    id: acceptance
-    attributes:
-      label: Acceptance criteria
-      description: What observable conditions define success?
-    validations:
-      required: true
-  - type: textarea
-    id: dependencies
-    attributes:
-      label: Dependencies or blockers
-      description: Link related issues or unresolved decisions, if any.
+      label: Additional details
+      description: Include any known scope, acceptance criteria, constraints, or dependencies.
