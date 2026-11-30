@@ -4,7 +4,7 @@ title: "Repository bootstrap"
 description: "Organization repository onboarding guidance and the opt-in ignore-file scaffold."
 sources:
   - resource: "https://github.com/haichi-co/.github/blob/main/README.md"
-    x-haichi-git-blob: "e9060394ec1d37f9823c23961a06d280f70425b2"
+    x-haichi-git-blob: "83715626678bd24fb75c7fa457b96ca186762665"
   - resource: "https://github.com/haichi-co/.github/blob/main/templates/base.gitignore"
     x-haichi-git-blob: "62c28e7f5586361047d5638a6c7f3882d28e6a37"
 ---
@@ -27,3 +27,5 @@ For adopting shared GitHub resources, consult the [canonical repository README](
 - [Machine-user repository Admin reconciliation](repository-admin-reconciliation.md) keeps the machine user Admin on eligible repos except central. Deployment binds local reviewed IDs and an owner-controlled environment/App; copied source is not live configuration. See that concept for the bootstrap portability and credential-isolation decisions.
 
 - For disposable same-repository PR heads, the [post-merge branch cleanup guidance](https://github.com/haichi-co/.github/blob/main/README.md#post-merge-branch-cleanup) prefers the repository-local GitHub automatic-deletion setting; it requires explicit Admin adoption and is not skill sync. Historical cleanup is a separate read-only audit followed by authorized, exact-SHA conditional deletion; report uncertain, in-use, protected, persistent, fork and unmerged branches instead. Source documentation does not enable the live setting.
+
+- [Paseo CLI bootstrap](paseo-bootstrap.md) is a separate, opt-in user-local Linux package installer. It does not enroll or provision a daemon, provider credentials or the GitHub runner.
