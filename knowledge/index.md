@@ -14,3 +14,4 @@ description: "Public bootstrap resources for Haichi GitHub repositories."
 - [Central main protection](main-protection.md) - Owner review and integrity policy for the central bootstrap repository.
 - [Machine-user repository Admin reconciliation](repository-admin-reconciliation.md) - Desired repository permissions, isolated App credential boundary, deterministic reconciler, and safe adoption.
 - [PDSE artifact contract](pdse-contract.md) - Portable PDSE research bundle, record, Markdown transport contracts and synthetic conformance fixture.
+- [PDSE exploration skill](pdse-skill.md) - Portable report-only PDSE skill, exploration method, discovery catalog and development-only verification.
