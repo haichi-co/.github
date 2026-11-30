@@ -4,20 +4,11 @@ import { readFile, realpath } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export type SkillSyncEntry = {
-  owner: string;
-  skill: string;
-  source: string;
-  destination: string;
-  managed_files: string[];
-  opt_in_topic: string;
-};
+import { validateManifest } from './skill-catalog.ts';
+import type { SkillSyncEntry, SkillSyncManifest } from './skill-catalog.ts';
 
-export type SkillSyncManifest = {
-  schema: 'haichi-skill-sync/v3';
-  owner: string;
-  skills: SkillSyncEntry[];
-};
+export { validateManifest } from './skill-catalog.ts';
+export type { SkillSyncEntry, SkillSyncManifest } from './skill-catalog.ts';
 
 export type Target = { repository: string; skill: string };
 
@@ -30,7 +21,6 @@ export type SyncResult = { repo: string; status: SyncStatus; number?: number };
 const BRANCH_PREFIX = 'haichi-skill-sync/';
 const MESSAGE_PREFIX = 'chore(skill-sync): update ';
 const SAFE_NAME = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
-const SAFE_SEGMENT = /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/;
 
 function assert(condition: unknown, message: string): asserts condition {
   if (!condition) throw new Error(message);
@@ -43,40 +33,6 @@ function object(raw: unknown): Record<string, unknown> {
 
 function exactKeys(value: Record<string, unknown>, keys: string[]) {
   assert(Object.keys(value).every(key => keys.includes(key)), 'Unexpected manifest property');
-}
-
-export function validateManifest(raw: unknown): SkillSyncManifest {
-  const value = object(raw);
-  assert(value.schema === 'haichi-skill-sync/v3', 'Unsupported manifest schema');
-  exactKeys(value, ['schema', 'owner', 'skills']);
-  assert(typeof value.owner === 'string' && SAFE_NAME.test(value.owner), 'Invalid owner');
-  const owner = value.owner;
-  assert(Array.isArray(value.skills) && value.skills.length > 0, 'No skills configured');
-  const identifiers = new Set<string>(), topics = new Set<string>();
-  const skills = value.skills.map((raw: unknown): SkillSyncEntry => {
-    const entry = object(raw);
-    exactKeys(entry, ['skill', 'source', 'destination', 'managed_files', 'opt_in_topic']);
-    assert(typeof entry.skill === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.skill), 'Invalid skill');
-    assert(!identifiers.has(entry.skill), 'Duplicate skill');
-    identifiers.add(entry.skill);
-    assert(entry.source === `skills/${entry.skill}`, 'Unexpected skill source');
-    assert(entry.destination === `.agents/skills/${entry.skill}`, 'Unexpected skill destination');
-    assert(Array.isArray(entry.managed_files) && entry.managed_files.length > 0, 'No managed files');
-    const files = new Set<string>();
-    for (const path of entry.managed_files) {
-      assert(typeof path === 'string' && path.split('/').every(part => SAFE_SEGMENT.test(part)), `Invalid file: ${path}`);
-      const normalized = path.toLowerCase();
-      assert(![...files].some(previous => previous === normalized || previous.startsWith(normalized + '/') || normalized.startsWith(previous + '/')), `Duplicate or overlapping managed file: ${path}`);
-      files.add(normalized);
-    }
-    assert(entry.managed_files.includes('SKILL.md'), 'SKILL.md must be managed');
-    assert(typeof entry.opt_in_topic === 'string' && /^haichi-skill-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(entry.opt_in_topic), 'Invalid opt-in topic');
-    assert(!topics.has(entry.opt_in_topic), 'Duplicate opt-in topic');
-    topics.add(entry.opt_in_topic);
-    return { owner, skill: entry.skill, source: entry.source as string, destination: entry.destination as string, managed_files: entry.managed_files as string[], opt_in_topic: entry.opt_in_topic };
-  });
-  // The exact destination convention and unique lowercase skill keys ensure disjoint directories.
-  return { schema: 'haichi-skill-sync/v3', owner, skills };
 }
 
 export async function loadConfig(root = process.cwd()): Promise<{ manifest: SkillSyncManifest; contents: Map<string, Map<string, string>> }> {
