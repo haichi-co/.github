@@ -6,7 +6,7 @@ body:
     id: question
     attributes:
       label: Decision to make
-      description: What needs to be decided, and why? Include relevant context or constraints.
+      description: What needs to be decided, and why? Include context and, optionally, a Constraints subsection.
     validations:
       required: true
   - type: textarea
