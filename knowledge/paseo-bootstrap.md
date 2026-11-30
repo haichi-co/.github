@@ -4,9 +4,9 @@ title: "Paseo CLI bootstrap"
 description: "Opt-in Linux Paseo installer, version policy, safety boundaries, and offline verification."
 sources:
   - resource: "https://github.com/haichi-co/.github/blob/main/scripts/install-paseo.sh"
-    x-haichi-git-blob: "2ed8ee84dd2cda5259df1dec40ce33f8a5b3f8f1"
+    x-haichi-git-blob: "b9e663a6b7e0da2250ff8067466a96fc303a3644"
   - resource: "https://github.com/haichi-co/.github/blob/main/tests/paseo/installer.test.mts"
-    x-haichi-git-blob: "e6f0678f4271fb15ff24d571d9d5e364fcbe5ef7"
+    x-haichi-git-blob: "b78998c3e4c809981ab99535ea38af33f71df490"
 ---
 
 # Paseo CLI bootstrap
@@ -24,7 +24,9 @@ portable PDSE skill. It does not implement a new agent harness.
   latest tag and at least seven days old (or a stricter npm policy). Install the exact version, retain the
   npm dependency age guard, and verify package identity, linked executable and
   the CLI version command. Retain newer or prerelease installs.
-  An ambiguous existing executable or missing metadata fails closed.
+  The metadata parser accepts an object or a singleton array of one object
+  (as observed with npm 12.2.1); empty, multiple, nested or invalid responses
+  fail closed. An ambiguous existing executable or missing metadata fails closed.
 - The script will not start, configure, stop or restart a daemon. Quiesce all
   daemons using the selected prefix before upgrading; the local status checks
   cover the default and selected caller home, not every possible custom service
