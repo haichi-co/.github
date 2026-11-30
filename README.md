@@ -19,6 +19,44 @@ See the [organization profile](profile/README.md) for information about Haichi.
 
 For security, do not give persistent privileged self-hosted runners access to untrusted same-repository PR code merely because the workflow excludes forks.
 
+## Paseo CLI bootstrap (opt-in)
+
+The [Linux installer](scripts/install-paseo.sh) provisions the official
+`@getpaseo/cli` npm package without creating a daemon, service, provider
+installation, or credentials. Run it from a reviewed repository checkout as a
+dedicated, unprivileged user with Linux, Bash, Node.js 24+ and npm supporting
+`min-release-age`:
+
+```bash
+bash scripts/install-paseo.sh
+export PATH="$HOME/.local/bin:$PATH"
+```
+
+The default npm prefix is `$HOME/.local`; set `PASEO_INSTALL_PREFIX` to an
+absolute user-writable prefix for a separate installation. The script resolves
+the highest stable version at or below npm's `latest` tag that is at least seven
+days old (respecting any stricter configured npm age), then installs that exact
+version with the same npm release-age guard for dependencies. An unchanged or newer managed version is retained; an
+intentional prerelease is not changed. A different or ambiguous installation is
+reported rather than silently replaced. No shell profile changes are made.
+
+Before updating, stop **all** daemons using the selected installation (including
+foreground, service-managed and additional custom homes), and prevent them
+from restarting until the upgrade completes. The script checks the default
+Paseo home and the caller's `PASEO_HOME` if different, fails closed if either
+cannot be confirmed stopped, and never starts or stops a daemon. This is not a
+process supervisor or concurrency lock; run installers sequentially. If npm
+fails mid-install, inspect the prefix before retrying; global npm installation
+is not a transactional rollback mechanism. Preserve daemon state and credentials
+separately from the package prefix.
+
+Paseo provider installation and authentication, the dedicated service account,
+persistent service setup, local-only listener/SSH access, quota verification,
+and agent execution are separate operational work. Keep the GitHub Actions
+runner identity and credentials separate. The installer does not perform those
+operations or claim that a host or provider is usable. See
+[Paseo bootstrap knowledge](knowledge/paseo-bootstrap.md).
+
 ## Dependency maintenance and versioning
 
 Managed workflows pin external Actions to full 40-character upstream commit SHAs, with the exact published version in a comment. The hosted validation check inspects the parsed workflow and template `uses` references for these pins and comments; the starter's shared reusable-workflow `@main` call is the deliberate exception. This check does not establish upstream authenticity by itself.
