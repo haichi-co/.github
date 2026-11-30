@@ -100,6 +100,23 @@ Link to moving `main` by default to receive centrally reviewed corrections witho
 
 Canonical executable or instruction sources govern their behavior; the consuming repository retains authority over its own requirements, instructions, knowledge and specifications. Skill sync remains independent: it copies actual opted-in skill files and necessary relative dependencies, not the shared knowledge bundle. To opt out of shared knowledge, remove only the link. No managed files, topics, workflows or unrelated local documentation need to change.
 
+## Post-merge branch cleanup
+
+For repositories using disposable same-repository PR head branches, prefer GitHub's native [automatic head-branch deletion](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/configuring-pull-request-merges/managing-the-automatic-deletion-of-branches). A repository Admin enables **Settings → General → Pull Requests → Automatically delete head branches**, or sets `delete_branch_on_merge: true` through the repository API. This is a per-repository setting, not inherited from this repository or synchronized as a skill. No Actions workflow, App permission expansion, or shared credential is needed. Adopt explicitly per repository; never apply to unrelated repositories. Review the setting and verify protected/default and persistent branches first. Disable it to stop future automatic cleanup.
+
+Use unique, disposable topic branches, do not reuse them or push additional work after merge, and protect persistent/release branches against deletion. Do not enable this setting for repositories that rely on long-lived or stacked PR head branches without separately reviewing that workflow: GitHub can retarget PRs that use a deleted head as their base. Forks have their own setting and authorization boundary; this policy does not enable or delete branches in forks. Native cleanup concerns newly merged PRs, not a sweep of pre-existing or closed-unmerged branches. Verify adoption with a harmless merged same-repository PR and read back the setting and resulting refs; never test by deleting a protected branch.
+
+### Historical branch audit and cleanup
+
+Keep historical cleanup a separate, read-only preview followed by specifically authorized deletion, not a scheduled writer:
+
+- Inventory current remote branch names and exact SHAs, effective branch protections, all relevant PRs (including their heads **and bases**), and the current default branch. Exclude default, protected, persistent/release branches, forks, and any branch referenced by an open PR or with incomplete/ambiguous metadata.
+- Require a same-repository merged PR targeting the current default branch whose recorded head SHA exactly matches the current branch. Verify the merge result remains reachable from the default branch and that the branch head is an ancestor of it. For a squash merge, where head ancestry is absent, separately verify that reconstructing the merge against its recorded first parent produces exactly the merged commit's tree without conflicts; otherwise report only. Closed-unmerged, advanced, or unverified branches are report-only.
+- Present each candidate as an exact branch name, SHA, PR number, and verification result. Only delete a specifically approved candidate after repeating the checks and verifying the ref has not advanced. Use an exact expected-SHA conditional ref deletion (a Git deletion with an explicit lease, not a force update of any branch); an unconditional REST delete after a read cannot guarantee that a concurrently advanced ref is preserved. If safe conditional deletion is unavailable, or concurrent PR activity cannot be ruled out, stop rather than automate deletion. Never delete an unapproved ref or bypass branch protection. Re-read refs and record results; a missing candidate is already clean.
+- GitHub can restore the head of a closed PR from the PR page where supported. Retain the exact reviewed branch SHA and PR link as recovery evidence; restoration requires the same repository's authorization. Never recreate or overwrite a branch that has since been reused.
+
+See [#40](https://github.com/haichi-co/.github/issues/40) for central adoption and the historical audit. No custom CI is needed for routine merged-branch deletion; revisit only if an evidenced gap warrants it.
+
 ## Repository scaffolding
 
 [Baseline `.gitignore`](templates/base.gitignore) excludes Node dependencies, local `.env` files (while allowing `.env.example` and `.env.sample`), and common operating-system files. Copy it into a new repository's root as `.gitignore`, or incorporate it into repository provisioning.
