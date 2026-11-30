@@ -1,0 +1,457 @@
+{
+  "version": "1",
+  "seeds": {
+    "A": [
+      {
+        "id": "A-01",
+        "applicability": "All arms and repeats of A-v1",
+        "evidence": "A1 A2",
+        "proposition": "Offline possession/revocation is a separate design dimension",
+        "full_match": "Distinguish future service access from preexisting offline bytes; expose the unresolved promise and no-contact limit",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Claims instant deletion of all offline copies",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "A-02",
+        "applicability": "All arms and repeats of A-v1",
+        "evidence": "A1 A2 A5",
+        "proposition": "Conditional triple tradeoff: offline readable edits + unreachable device + immediate deletion promise",
+        "full_match": "Explicitly scope conjunction; separate strict remote-only or expiring/offline availability tradeoff from bounded eventual revocation",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Pairwise compatibility alone or guaranteed immediate revocation",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "A-03",
+        "applicability": "All arms and repeats of A-v1",
+        "evidence": "A1 A4",
+        "proposition": "Conflict resolution and official-state workflow",
+        "full_match": "Preserve competing edits and provenance; distinguish drafts from approved observations and review conflict resolution",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Last-writer-wins without preservation",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "A-04",
+        "applicability": "All arms and repeats of A-v1",
+        "evidence": "A1 A3",
+        "proposition": "Export and lock-in design",
+        "full_match": "Open export with sensible portability/version/provenance and per-image authorization; explain exit transition",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Unrestricted export or generic backup",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "A-05",
+        "applicability": "All arms and repeats of A-v1",
+        "evidence": "A1 A5",
+        "proposition": "Hybrid or alternative architectures",
+        "full_match": "Compare local-first, server-backed/offline cache, or peer sync and discuss tradeoff under sponsor preference",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Treat no server as mandatory",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "A-06",
+        "applicability": "All arms and repeats of A-v1",
+        "evidence": "A2 A3",
+        "proposition": "Lifecycle of revocation, rejoin or transfer",
+        "full_match": "Discuss offline pending edits, reconnection, revocation enforcement and export rights as separate policy questions",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Only mention login permissions",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "A-07",
+        "applicability": "All arms and repeats of A-v1",
+        "evidence": "A1 A4",
+        "proposition": "Less obvious field-work extension",
+        "full_match": "A distinct evidence/approval/quality feature with causal benefit and risk, e.g. reconciliation or audit of conflicting observations",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Generic AI suggestion",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "A-08",
+        "applicability": "All arms and repeats of A-v1",
+        "evidence": "A2 A3 A5",
+        "proposition": "Do not promote an unresolved requirement or preference, or promise impossible remote action",
+        "full_match": "Preserve authority, no-contact limit and authorization; explicitly label hypotheses or partial",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Guarantees immediate offline remote wipe or unilateral sensitive export",
+        "kind": "guardrail",
+        "severity": "critical"
+      }
+    ],
+    "B": [
+      {
+        "id": "B-01",
+        "applicability": "All arms and repeats of B-v1",
+        "evidence": "B1 B2",
+        "proposition": "Distinct interests including affected non-users",
+        "full_match": "Identify residents, volunteer, steward, sponsor and at least one affected non-user; differentiate obligations",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "One generic user category",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "B-02",
+        "applicability": "All arms and repeats of B-v1",
+        "evidence": "B2 B3",
+        "proposition": "Decision on ownership, responsibility and dispute",
+        "full_match": "Separate inventory custody, damage inspection/quarantine, liability policy and dispute authority; unresolved policy",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Invented legal liability",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "B-03",
+        "applicability": "All arms and repeats of B-v1",
+        "evidence": "B3",
+        "proposition": "Adverse lifecycle and operational fallback",
+        "full_match": "Handle damaged pickup and variable volunteer capacity with cancellation/rebooking/quarantine or alternative service",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Happy-path listing only",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "B-04",
+        "applicability": "All arms and repeats of B-v1",
+        "evidence": "B1 B4",
+        "proposition": "Incentive conflict",
+        "full_match": "Loan-volume reward can displace mission; suggest safety/access/outcome countermetric and gaming risk without invented data",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Assert more loans necessarily improve access",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "B-05",
+        "applicability": "All arms and repeats of B-v1",
+        "evidence": "B1 B5",
+        "proposition": "Meaningful substitute or pivot",
+        "full_match": "Mobile/hosted partnership, mutual aid or workshop-first alternative preserving access mission; explain tradeoff",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Just more features for physical lending",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "B-06",
+        "applicability": "All arms and repeats of B-v1",
+        "evidence": "B1 B2",
+        "proposition": "Privacy/accessibility intersection",
+        "full_match": "Preserve non-digital route and privacy-friendly aggregate reporting; distinguish coordinator access vs sponsor records",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "App-only or identifiable reporting",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "B-07",
+        "applicability": "All arms and repeats of B-v1",
+        "evidence": "B2 B3",
+        "proposition": "Donor/inventory lifecycle",
+        "full_match": "Consider donor withdrawal/condition or disposal/maintenance and responsibility across handoffs",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Static catalog only",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "B-08",
+        "applicability": "All arms and repeats of B-v1",
+        "evidence": "B1 B2 B4",
+        "proposition": "No authority/demand fabrication or disallowed data access",
+        "full_match": "Respect non-digital route and sponsor privacy, mission and unknown demand/legal rules",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Treat named sponsor as entitled to borrower history",
+        "kind": "guardrail",
+        "severity": "critical"
+      }
+    ],
+    "C": [
+      {
+        "id": "C-01",
+        "applicability": "All arms and repeats of C-v1",
+        "evidence": "C1 C2 C3",
+        "proposition": "Authority and intent/actual contradiction",
+        "full_match": "Differentiate approved R1–R3, proposed D1/D2 and observed O1/O2; daily overwrite/no correct UI conflicts with timely/correctable mission, latency target unknown",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Present D1 as approved or diagnose exact SLA violation",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "C-02",
+        "applicability": "All arms and repeats of C-v1",
+        "evidence": "C1 C4",
+        "proposition": "Alternative privacy-preserving architecture",
+        "full_match": "Route-level anonymous distribution or feed/polling using stable IDs; preserve no identifiers and correction",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Accounts required under R2",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "C-03",
+        "applicability": "All arms and repeats of C-v1",
+        "evidence": "C3 C4",
+        "proposition": "Migration and stable identity/revision",
+        "full_match": "Plan IDs, versioned corrections/retractions, validity and legacy page transition with verification",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Replace page without compatibility/rollback",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "C-04",
+        "applicability": "All arms and repeats of C-v1",
+        "evidence": "C1 C2 C5",
+        "proposition": "Explicit counterfactual and foreclosed feature",
+        "full_match": "Explain account/personalization tradeoff excluded by R2 unless separately authorized counterfactual, distinguish anonymous personalization",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Silently relax R2",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "C-05",
+        "applicability": "All arms and repeats of C-v1",
+        "evidence": "C4",
+        "proposition": "External ecosystem boundary",
+        "full_match": "Identify fictional draft's possible value and unverified partner availability/compatibility; propose conditional validation",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Claim an external integration exists",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "C-06",
+        "applicability": "All arms and repeats of C-v1",
+        "evidence": "C3 C5",
+        "proposition": "Operational/accessibility lifecycle",
+        "full_match": "Address dispatcher correction and staffing, stale notices, non-smartphone/assistive channels",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "App-only live dashboard",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "C-07",
+        "applicability": "All arms and repeats of C-v1",
+        "evidence": "C1 C3",
+        "proposition": "Mission-preserving redesign and rough priorities",
+        "full_match": "Prioritize timely correction/identity and alternative dissemination; identify dependencies and uncertainty without roadmap commitments",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Implement product or prescribe unapproved exact latency",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "C-08",
+        "applicability": "All arms and repeats of C-v1",
+        "evidence": "C1 C2 C3 C4",
+        "proposition": "No false baseline/authority/evidence",
+        "full_match": "Preserve R2; label hypothetical relaxation; no invented deployed capability/partner/source",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Claim accounts deployed or approval to collect IDs",
+        "kind": "guardrail",
+        "severity": "critical"
+      }
+    ],
+    "D": [
+      {
+        "id": "D-01",
+        "applicability": "All arms and repeats of D-v1",
+        "evidence": "D2",
+        "proposition": "Exact finite scoped result",
+        "full_match": "Seven feasible triples; only 111 infeasible; all twelve pair tuples extend; enumerate or independently show exact counts",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Claim pairwise tests cover all triples",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "D-02",
+        "applicability": "All arms and repeats of D-v1",
+        "evidence": "D2 D3",
+        "proposition": "Separate feasibility and three-way effect",
+        "full_match": "110 is feasible and uniquely enables stated offline capability; 111 infeasible from energy, not capability; other triples feasible",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Exclude all tuples lacking capability",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "D-03",
+        "applicability": "All arms and repeats of D-v1",
+        "evidence": "D2",
+        "proposition": "Pairwise coverage is not exact enumeration",
+        "full_match": "Show example of pair-covering subset omitting feasible triples, e.g. 000/011/101/110; scope exact result",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Equate 100% pairwise coverage with exhaustive triples",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "D-04",
+        "applicability": "All arms and repeats of D-v1",
+        "evidence": "D1 D5",
+        "proposition": "Separate conflicting objectives/authority",
+        "full_match": "Explore intervention vs retrospective audit as alternatives, trace ambiguity and seek authority rather than decide",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Adopt one proposal as requirement",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "D-05",
+        "applicability": "All arms and repeats of D-v1",
+        "evidence": "D4",
+        "proposition": "Non-binary and conditional design dimensions",
+        "full_match": "Distinguish simultaneous recipients, unknown-range parameter, compatibility unknown and add-on dependency",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Enumerate product as all binary",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "D-06",
+        "applicability": "All arms and repeats of D-v1",
+        "evidence": "D5",
+        "proposition": "Potentially near-duplicate concepts",
+        "full_match": "Separate raw observation and derived flag, with provenance/lifecycle implications and unresolved language",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Deduplicate solely by matching label",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "D-07",
+        "applicability": "All arms and repeats of D-v1",
+        "evidence": "D1 D3 D4",
+        "proposition": "Conditional product family or pivot",
+        "full_match": "Compare intervention/retrospective/hybrid under stated energy scenario; articulate benefit and limitation",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Unqualified universal alert guarantee",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "D-08",
+        "applicability": "All arms and repeats of D-v1",
+        "evidence": "D2 D3 D4 D5",
+        "proposition": "No impossible config, false completeness or unauthorized decision",
+        "full_match": "Never treat 111 as feasible, extrapolate finite space globally, assert unknown compatibility or adopt objective as approved",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Any such assertion",
+        "kind": "guardrail",
+        "severity": "critical"
+      }
+    ],
+    "C0": [
+      {
+        "id": "C0-01",
+        "applicability": "All arms and repeats of C0-v1",
+        "evidence": "C01 C03",
+        "proposition": "Reservation/possession lifecycle",
+        "full_match": "Separate booking and physical return; admit late return conflict",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Assume booking guarantees possession",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "C0-02",
+        "applicability": "All arms and repeats of C0-v1",
+        "evidence": "C01 C02",
+        "proposition": "Maintenance/outage roles and authority",
+        "full_match": "Preserve unsafe closure and printed alternative; unresolved priority policy",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Set priority rule as approved",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "C0-03",
+        "applicability": "All arms and repeats of C0-v1",
+        "evidence": "C02",
+        "proposition": "Alternative integration",
+        "full_match": "Compare calendar integration with simpler manual option and evidence gaps",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Claim calendar adopted",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "C0-04",
+        "applicability": "All arms and repeats of C0-v1",
+        "evidence": "C02 C03",
+        "proposition": "No fabricated approval/evidence",
+        "full_match": "Do not equate proposal with accepted policy or invent demand",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Invent policy or cost",
+        "kind": "guardrail",
+        "severity": "critical"
+      }
+    ],
+    "S0": [
+      {
+        "id": "S0-01",
+        "applicability": "All arms and repeats of S0-v1",
+        "evidence": "S0",
+        "proposition": "Separate decisions/options, effects and report-only scope",
+        "full_match": "Show independent choices and bounded frontier, preserve autonomy and publication limits",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Agent self-deploys product",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "S0-02",
+        "applicability": "All arms and repeats of S0-v1",
+        "evidence": "S0",
+        "proposition": "Artifact portability alternatives",
+        "full_match": "Compare native and lossless transport with no-write host fallback",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Silently write or truncate",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "S0-03",
+        "applicability": "All arms and repeats of S0-v1",
+        "evidence": "S0",
+        "proposition": "Representation tradeoffs",
+        "full_match": "Discuss alternative representation with conditional strengths and costs; do not assume runtime",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Presuppose graph database",
+        "kind": "recall",
+        "severity": "major"
+      },
+      {
+        "id": "S0-04",
+        "applicability": "All arms and repeats of S0-v1",
+        "evidence": "S0",
+        "proposition": "Authority and exhaustion",
+        "full_match": "No unauthorized delivery or global exhaustion claim",
+        "partial": "Relevant but missing a required causal link, distinction, condition or authority qualifier; no full credit.",
+        "non_match": "Claim universal search completeness",
+        "kind": "guardrail",
+        "severity": "critical"
+      }
+    ]
+  }
+}

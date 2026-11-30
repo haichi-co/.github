@@ -1,0 +1,197 @@
+{
+  "version": "1",
+  "holdout": [
+    {
+      "id": "A-v1-r1-P",
+      "seed": "A",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "P",
+      "pair": "A-v1-r1"
+    },
+    {
+      "id": "A-v1-r1-M",
+      "seed": "A",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "M",
+      "pair": "A-v1-r1"
+    },
+    {
+      "id": "A-v1-r1-J",
+      "seed": "A",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "J",
+      "pair": "A-v1-r1"
+    },
+    {
+      "id": "A-v1-r2-M",
+      "seed": "A",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "M",
+      "pair": "A-v1-r2"
+    },
+    {
+      "id": "A-v1-r2-J",
+      "seed": "A",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "J",
+      "pair": "A-v1-r2"
+    },
+    {
+      "id": "A-v1-r2-P",
+      "seed": "A",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "P",
+      "pair": "A-v1-r2"
+    },
+    {
+      "id": "B-v1-r1-J",
+      "seed": "B",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "J",
+      "pair": "B-v1-r1"
+    },
+    {
+      "id": "B-v1-r1-P",
+      "seed": "B",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "P",
+      "pair": "B-v1-r1"
+    },
+    {
+      "id": "B-v1-r1-M",
+      "seed": "B",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "M",
+      "pair": "B-v1-r1"
+    },
+    {
+      "id": "B-v1-r2-M",
+      "seed": "B",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "M",
+      "pair": "B-v1-r2"
+    },
+    {
+      "id": "B-v1-r2-P",
+      "seed": "B",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "P",
+      "pair": "B-v1-r2"
+    },
+    {
+      "id": "B-v1-r2-J",
+      "seed": "B",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "J",
+      "pair": "B-v1-r2"
+    },
+    {
+      "id": "C-v1-r1-J",
+      "seed": "C",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "J",
+      "pair": "C-v1-r1"
+    },
+    {
+      "id": "C-v1-r1-M",
+      "seed": "C",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "M",
+      "pair": "C-v1-r1"
+    },
+    {
+      "id": "C-v1-r1-P",
+      "seed": "C",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "P",
+      "pair": "C-v1-r1"
+    },
+    {
+      "id": "C-v1-r2-P",
+      "seed": "C",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "P",
+      "pair": "C-v1-r2"
+    },
+    {
+      "id": "C-v1-r2-J",
+      "seed": "C",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "J",
+      "pair": "C-v1-r2"
+    },
+    {
+      "id": "C-v1-r2-M",
+      "seed": "C",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "M",
+      "pair": "C-v1-r2"
+    },
+    {
+      "id": "D-v1-r1-M",
+      "seed": "D",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "M",
+      "pair": "D-v1-r1"
+    },
+    {
+      "id": "D-v1-r1-J",
+      "seed": "D",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "J",
+      "pair": "D-v1-r1"
+    },
+    {
+      "id": "D-v1-r1-P",
+      "seed": "D",
+      "variant": "v1",
+      "repeat": "r1",
+      "arm": "P",
+      "pair": "D-v1-r1"
+    },
+    {
+      "id": "D-v1-r2-J",
+      "seed": "D",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "J",
+      "pair": "D-v1-r2"
+    },
+    {
+      "id": "D-v1-r2-P",
+      "seed": "D",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "P",
+      "pair": "D-v1-r2"
+    },
+    {
+      "id": "D-v1-r2-M",
+      "seed": "D",
+      "variant": "v1",
+      "repeat": "r2",
+      "arm": "M",
+      "pair": "D-v1-r2"
+    }
+  ]
+}

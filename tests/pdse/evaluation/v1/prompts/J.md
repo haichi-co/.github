@@ -1,0 +1,3 @@
+# J — integrated PDSE candidate
+
+Perform the same research task as P under the approved PDSE skill and its exact pinned references from #69 and #70. Apply the requested profile, budget, discovery, frontier, critique, coverage, invalidation and continuation obligations. Produce the mandatory native OKF v0.3 bundle or losslessly reconstructable single-file transport, with the authoritative run-local JSON record as specified. Preserve evidence, source authority, explicit partial status, unresolved items and bounded coverage; do not implement or publish anything. Use only the assigned seed snapshot, permitted tools and budget.

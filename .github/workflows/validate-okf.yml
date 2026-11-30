@@ -96,3 +96,6 @@ jobs:
       # A matching pin is not evidence of semantic correctness.
       - name: Validate committed knowledge and source references
         run: node src/okf/validate.mts --repo .
+
+      - name: Validate PDSE evaluation inventory and simulated scoring
+        run: node --test tests/pdse/evaluation/v1/fixture.test.mts
