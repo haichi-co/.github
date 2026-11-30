@@ -20,4 +20,4 @@ The [agent policy](https://github.com/haichi-co/.github/blob/main/AGENTS.md) and
 - The owner personally approves changes; the machine account is non-admin here and may merge as itself only after owner approval and the two native checks pass. Agent review is supporting evidence only.
 - One owner-only PR bypass applies solely to the review ruleset for owner-authored PRs; the integrity ruleset has no bypass, requires a PR and strict successful GitHub Actions `verify` and `validate-okf` checks, and blocks main deletion and force pushes.
 - Both rulesets target exactly `refs/heads/main`. Neither policy automatically applies to consumers, and rule administration requires separately authorized owner action.
-- Main protection alone does not isolate repository Actions credentials; environment migration is independently tracked in #39.
+- Main protection alone does not isolate repository Actions credentials; historical environment migration is tracked in #39. Legacy push execution is removed (#91), but the former App credentials and protected environment remain intentionally retained (#90).

@@ -1,0 +1,88 @@
+name: Verify repository
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+
+      - name: Install pinned type-check tools
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund typescript@5.9.3 @types/node@24.10.13 undici-types@7.16.0
+
+      - name: Type-check TypeScript (no emit)
+        run: ./node_modules/.bin/tsc --noEmit --project tsconfig.json
+
+      - name: Validate catalog, manual pull and repository policies
+        run: |
+          node --test src/skill-catalog.test.ts src/skill-pull.test.ts src/repo-admin-reconcile.test.ts src/issue-lifecycle-contract.test.ts
+          node src/repo-admin-reconcile.ts --validate-config
+
+
+      # Source data is fetched independently of the tool checkout. No credentials,
+      # remote writes, or execution of fetched files. Forks use offline fixtures.
+      - name: Smoke test public HTTPS manual pull
+        if: github.repository == 'haichi-co/.github' && (github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+          import { tmpdir } from 'node:os';
+          import { join } from 'node:path';
+          import { planSkillPull, syncSkillPull, parseLock } from './src/skill-pull.ts';
+          const ref = process.env.SOURCE_SHA;
+          assert.match(ref, /^[0-9a-f]{40}$/);
+          const root = await mkdtemp(join(tmpdir(), 'haichi-pull-smoke-'));
+          try {
+            execFileSync('git', ['init', '-b', 'main', root], { stdio: 'ignore' });
+            await mkdir(join(root, '.haichi'));
+            await writeFile(join(root, '.haichi/skills.json'), JSON.stringify({
+              profiles: ['all'], source: { repository: 'https://github.com/haichi-co/.github.git', ref },
+            }));
+            const before = await planSkillPull(root);
+            assert.equal(before.source.commit, ref);
+            assert.ok(before.files.length > 0);
+            assert.ok(before.files.every(file => file.status === 'missing'));
+            const applied = await syncSkillPull(root);
+            assert.equal(applied.installed.length, before.files.length);
+            assert.equal(applied.lock.source.commit, ref);
+            const lockPath = join(root, '.haichi/skills.lock.json');
+            const lockBytes = await readFile(lockPath);
+            assert.deepEqual(parseLock(lockBytes.toString('utf8')), applied.lock);
+            for (const file of before.files) {
+              assert.deepEqual(await readFile(join(root, file.path)), Buffer.from(file.expected.bytes));
+            }
+            const current = await planSkillPull(root);
+            assert.ok(current.files.every(file => file.status === 'current'));
+            const repeat = await syncSkillPull(root);
+            assert.equal(repeat.lockChanged, false);
+            assert.deepEqual([...repeat.installed, ...repeat.updated, ...repeat.adopted], []);
+            assert.deepEqual(await readFile(lockPath), lockBytes);
+            assert.equal(execFileSync('git', ['-C', root, 'ls-files'], { encoding: 'utf8' }), '');
+            console.log('Public HTTPS pull verified at ' + ref + ': ' + before.files.length + ' files; repeat is a no-op.');
+          } finally {
+            await rm(root, { recursive: true, force: true });
+          }
+          JS

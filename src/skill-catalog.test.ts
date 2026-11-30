@@ -1,7 +1,9 @@
 import { strict as assert } from 'node:assert';
 import test from 'node:test';
 import { CONSUMER_SELECTION_PATH, DEFAULT_SKILL_SOURCE, resolveSelection, validateManifest, validateSelection } from './skill-catalog.ts';
-import { discoverTargets, type Api } from './skill-sync.ts';
+import { lstatSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { normalizeText } from './skill-pull.ts';
 
 const entry = (skill: string) => ({
   skill, source: `skills/${skill}`, destination: `.agents/skills/${skill}`,
@@ -77,13 +79,32 @@ test('source only accepts credential-free HTTPS Git URLs and bounded unambiguous
   }
 });
 
-test('profiles do not enroll repositories in the existing push workflow', async () => {
-  const api = { async call() {
-    return [
-      { full_name: 'haichi-co/no-topics', owner: { login: 'haichi-co' }, topics: [], archived: false },
-      { full_name: 'haichi-co/tagged', owner: { login: 'haichi-co' }, topics: ['haichi-skill-zeta'], archived: false },
-    ];
-  } } as unknown as Api;
-  assert.deepEqual(await discoverTargets(api, catalog), [{ repository: 'tagged', skill: 'zeta' }]);
-  assert.deepEqual(await discoverTargets(api, catalog), await discoverTargets(api, validateManifest(raw)));
+test('legacy v3 topic metadata remains required for older pull tools, not enrollment', () => {
+  for (const opt_in_topic of [undefined, '', 'other-topic', 'haichi-skill-BAD']) {
+    assert.throws(() => validateManifest({ ...raw, skills: [{ ...entry('alpha'), opt_in_topic }] }));
+  }
+  assert.throws(() => validateManifest({ ...raw, skills: [entry('alpha'), { ...entry('beta'), opt_in_topic: 'haichi-skill-alpha' }] }));
+  assert.deepEqual(ids({ profiles: ['all'] }), ['alpha', 'beta', 'zeta']);
+});
+
+test('committed catalog and all canonical managed text files are valid and regular', () => {
+  const root = process.cwd();
+  function readRegular(path: string) {
+    let current = root;
+    const parts = path.split('/');
+    for (const [i, part] of parts.entries()) {
+      const matches = readdirSync(current).filter(name => name.toLowerCase() === part.toLowerCase());
+      assert.deepEqual(matches, [part], 'Missing or case-aliased canonical path: ' + path);
+      current = join(current, part);
+      const stat = lstatSync(current);
+      assert.ok(i === parts.length - 1 ? stat.isFile() : stat.isDirectory(), 'Nonregular or linked canonical path: ' + path);
+    }
+    const text = normalizeText(readFileSync(current), path);
+    assert.ok(text.length > 0, 'Empty canonical file: ' + path);
+    return text;
+  }
+  const manifest = validateManifest(JSON.parse(readRegular('.github/skill-sync.json')));
+  for (const skill of manifest.skills) {
+    for (const file of skill.managed_files) readRegular(skill.source + '/' + file);
+  }
 });
