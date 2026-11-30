@@ -1,7 +1,7 @@
 ---
 type: Reference
 title: "Skill synchronization"
-description: "Canonical skill-sync catalog, manual pull planning, protected push policy, credential isolation and regression checks."
+description: "Canonical skill-sync catalog, manual pull synchronization, protected push policy, credential isolation and regression checks."
 sources:
   - resource: "https://github.com/haichi-co/.github/blob/main/.github/skill-sync.json"
     x-haichi-git-blob: "9a2f783b8dbbb003d86bfa73fa4893e8e8cae34a"
@@ -24,9 +24,9 @@ sources:
   - resource: "https://github.com/haichi-co/.github/blob/main/src/skill-catalog.test.ts"
     x-haichi-git-blob: "38164f308523bd4718cff7f49806a520bc9b5a2b"
   - resource: "https://github.com/haichi-co/.github/blob/main/src/skill-pull.ts"
-    x-haichi-git-blob: "018d6647b5a67feb33f3105583389d9383991375"
+    x-haichi-git-blob: "af61ad8baca42bf6f2f2487a2cac098ffc5bc1d8"
   - resource: "https://github.com/haichi-co/.github/blob/main/src/skill-pull.test.ts"
-    x-haichi-git-blob: "ec5e8a6e8305a13f078f91f13fd3fff80d16e789"
+    x-haichi-git-blob: "3027fc5a3fecb217e36f2361b25b941fa2fd5592"
 ---
 
 # Skill synchronization
@@ -36,7 +36,7 @@ For centrally managed, opt-in skill distribution, consult the [canonical manifes
 ## Key facts and constraints
 
 - The v3 manifest defines each skill's source, destination, explicit managed files and unique enrollment topic. Repositories opt into each skill independently through that topic; installing the organization App alone does not enroll them.
-- Decision #3 selects consumer-initiated manual pull as the target architecture. The shared v3 catalog supports flat named profiles, with `core` containing issue-lifecycle and reserved `all` resolving all catalog entries. The [catalog and selector](https://github.com/haichi-co/.github/blob/main/src/skill-catalog.ts) validate the consumer-owned `.haichi/skills.json` declaration; absent selection is an error, explicitly empty selection enrolls none. The [read-only planner](https://github.com/haichi-co/.github/blob/main/src/skill-pull.ts) resolves a public HTTPS Git ref once in a temporary bare object store, reads the catalog and selected regular text blobs from the exact commit and reports differences. It rejects unsafe paths and malformed ownership state, normalizes CRLF to LF for SHA-256 text comparison, and never writes consumer files or index. The last-applied lock contract records source URL/ref/commit, effective selection and per-file ownership digest. Local apply (#77) and end-to-end verification (#78) remain separate; check does not adopt, prune or change topic enrollment. Existing push remains operational until explicitly migrated.
+- Decision #3 selects consumer-initiated manual pull as the target architecture. The shared v3 catalog supports flat named profiles, with `core` containing issue-lifecycle and reserved `all` resolving all catalog entries. The [catalog and selector](https://github.com/haichi-co/.github/blob/main/src/skill-catalog.ts) validate the consumer-owned `.haichi/skills.json` declaration; absent selection is an error, explicitly empty selection enrolls none. The [read-only planner](https://github.com/haichi-co/.github/blob/main/src/skill-pull.ts) resolves a public HTTPS Git ref once in a temporary bare object store, reads the catalog and selected regular text blobs from the exact commit and reports differences. It rejects unsafe paths and malformed ownership state, normalizes CRLF to LF for SHA-256 text comparison, and never writes consumer files or index. The last-applied lock contract records source URL/ref/commit, effective selection and per-file ownership digest. Check does not adopt, prune or change topic enrollment. Explicit sync (#77) uses that immutable plan to install missing files, update unchanged owned files, adopt matching unowned bytes, and publish last-applied state only after verifying content; conflicts refuse the operation. Retired/deselected ownership is retained, unchanged effective selection/content is a no-op, and no Git operations occur. Safe per-file staging/replacement and a local guard reduce races, not a multi-file transaction; interrupted installs remain, ordinary failures restore prior bytes if safe, and stale guard/staging artifacts require inspection/recovery as documented in the root README. End-to-end verification and migration guidance (#78) remain separate; existing push stays operational until explicitly migrated.
 - When synchronization is enabled, discovery uses an organization-scoped read-only token; the writer token is restricted to the unique union of discovered target repositories. No targets means no writer token. The engine rechecks repository identity, enrollment and default branch before each write.
 - Synchronization creates or updates one reviewable PR per repository-skill pair, never auto-merges, and makes no writes when the default branch or pending PR already matches. Unexpected branch changes fail closed; only manifest-managed files are changed, without executing target code or modifying repository-specific agent instructions, unrelated skills or workflows.
 - Removing a topic stops updates for that skill without deleting its existing files or affecting other enrollments. When enabled, the hosted workflow reconciles on relevant main updates, daily at 05:19 UTC, or on manual dispatch, which defaults to a dry run.
