@@ -1,0 +1,595 @@
+{
+  "record_version": "pdse-record/1",
+  "run_id": "example-offline-reader",
+  "revision": 2,
+  "previous": {
+    "run_id": "example-offline-reader",
+    "revision": 1,
+    "locator": null
+  },
+  "baseline": {
+    "id": "offline-reader-seed",
+    "revision": 1,
+    "statements": [
+      {
+        "id": "B1",
+        "kind": "requirement",
+        "text": "A personal reader must display previously downloaded articles offline after an application restart.",
+        "authority": "source-input",
+        "sources": [
+          "S1"
+        ]
+      },
+      {
+        "id": "B2",
+        "kind": "commitment-status",
+        "text": "No implementation or persistence choice is approved.",
+        "authority": "source-input",
+        "sources": [
+          "S1"
+        ]
+      },
+      {
+        "id": "B3",
+        "kind": "non-goal",
+        "text": "Explore alternatives only.",
+        "authority": "source-input",
+        "sources": [
+          "S1"
+        ]
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "locator": "evidence/seed.txt",
+      "revision": "synthetic-seed-1",
+      "authority": "source-input",
+      "access": "available",
+      "note": "Frozen fictional input; not external research."
+    }
+  ],
+  "scope": {
+    "revision": 2,
+    "description": "Offline reader persistence and offline-after-restart behavior; other requested spaces remain open.",
+    "limits": [
+      "No real product or environment examined.",
+      "Fixture hand-authored, not a model run."
+    ]
+  },
+  "profile": {
+    "requested": "comprehensive",
+    "achieved": null
+  },
+  "status": "partial",
+  "stop": {
+    "reason": "operator-stop",
+    "detail": "Illustrative pause after missing-option discovery; audit and further breadth are unfinished."
+  },
+  "limitations": [
+    "No empirical evidence, actual model telemetry or independent semantic review.",
+    "Historical scope-1 results captured in changes, not a full separate prior snapshot.",
+    "O5 viability, hybrid storage and other spaces not examined."
+  ],
+  "budget": {
+    "unit": "illustrative work items",
+    "limits": {
+      "general": 3,
+      "interactions": 2,
+      "meta": 1,
+      "critique": 1,
+      "evidence": 0
+    },
+    "used": {
+      "general": 1,
+      "interactions": 1,
+      "meta": 1,
+      "critique": 0,
+      "evidence": 0
+    },
+    "note": "Invented scenario budget for this fictional fixture, not measured execution or a default."
+  },
+  "modules": [],
+  "concepts": [
+    {
+      "id": "C1",
+      "kind": "capability",
+      "text": "Read previously downloaded articles after restarting offline.",
+      "state": "current",
+      "epistemic": "derived",
+      "authority": "source-input",
+      "sources": [
+        "S1"
+      ],
+      "scope": "Offline reader hypothetical configurations.",
+      "depends_on": [
+        "B1"
+      ]
+    },
+    {
+      "id": "Q1",
+      "kind": "question",
+      "text": "Where is canonical article state maintained?",
+      "state": "current",
+      "epistemic": "proposal",
+      "authority": "hypothetical",
+      "sources": [
+        "S1"
+      ],
+      "scope": "Offline reader hypothetical configurations.",
+      "depends_on": [
+        "B1",
+        "B2"
+      ],
+      "path": "decisions/authority.md",
+      "details": {
+        "selection": "exclusive",
+        "options": [
+          "O1",
+          "O2"
+        ],
+        "baseline_choice": null,
+        "note": "No adopted option."
+      }
+    },
+    {
+      "id": "O1",
+      "kind": "option",
+      "text": "Remote-only canonical authority, independently of cached copies.",
+      "state": "current",
+      "epistemic": "proposal",
+      "authority": "hypothetical",
+      "sources": [
+        "S1"
+      ],
+      "scope": "Offline reader hypothetical configurations.",
+      "depends_on": [
+        "B1"
+      ],
+      "path": "decisions/remote-only.md",
+      "details": {
+        "question": "Q1"
+      }
+    },
+    {
+      "id": "O2",
+      "kind": "option",
+      "text": "Local-first canonical authority, with optional synchronization.",
+      "state": "current",
+      "epistemic": "proposal",
+      "authority": "hypothetical",
+      "sources": [
+        "S1"
+      ],
+      "scope": "Offline reader hypothetical configurations.",
+      "depends_on": [
+        "B1"
+      ],
+      "path": "decisions/local-first.md",
+      "details": {
+        "question": "Q1"
+      }
+    },
+    {
+      "id": "Q2",
+      "kind": "question",
+      "text": "What durable offline copy remains accessible after restart?",
+      "state": "current",
+      "epistemic": "proposal",
+      "authority": "hypothetical",
+      "sources": [
+        "S1"
+      ],
+      "scope": "Offline reader hypothetical configurations.",
+      "depends_on": [
+        "B1",
+        "B2"
+      ],
+      "path": "decisions/durable-copy.md",
+      "details": {
+        "selection": "exclusive",
+        "options": [
+          "O3",
+          "O4",
+          "O5"
+        ],
+        "baseline_choice": null,
+        "note": "Exclusive for this scoped storage-of-offline-copy comparison; hybrids are not yet examined."
+      }
+    },
+    {
+      "id": "O3",
+      "kind": "option",
+      "text": "No retained durable copy accessible offline, including removable storage.",
+      "state": "current",
+      "epistemic": "proposal",
+      "authority": "hypothetical",
+      "sources": [
+        "S1"
+      ],
+      "scope": "Offline reader hypothetical configurations.",
+      "depends_on": [
+        "B1"
+      ],
+      "path": "decisions/no-copy.md",
+      "details": {
+        "question": "Q2"
+      }
+    },
+    {
+      "id": "O4",
+      "kind": "option",
+      "text": "Retain a readable durable copy on internal device storage.",
+      "state": "current",
+      "epistemic": "proposal",
+      "authority": "hypothetical",
+      "sources": [
+        "S1"
+      ],
+      "scope": "Offline reader hypothetical configurations.",
+      "depends_on": [
+        "B1"
+      ],
+      "path": "decisions/internal-copy.md",
+      "details": {
+        "question": "Q2"
+      }
+    },
+    {
+      "id": "O5",
+      "kind": "option",
+      "text": "Retain a readable durable copy on an attached removable medium.",
+      "state": "current",
+      "epistemic": "proposal",
+      "authority": "hypothetical",
+      "sources": [
+        "S1"
+      ],
+      "scope": "Offline reader hypothetical configurations.",
+      "depends_on": [
+        "B1"
+      ],
+      "path": "decisions/removable-copy.md",
+      "details": {
+        "question": "Q2",
+        "premise": "Medium and needed keys available after restart; feasibility not established."
+      }
+    },
+    {
+      "id": "C2",
+      "kind": "scenario",
+      "text": "Network unavailable after restart.",
+      "state": "current",
+      "epistemic": "assumption",
+      "authority": "hypothetical",
+      "sources": [
+        "S1"
+      ],
+      "scope": "Offline reader hypothetical configurations.",
+      "depends_on": [
+        "B1"
+      ]
+    }
+  ],
+  "assertions": [
+    {
+      "id": "A1",
+      "relation": "precludes",
+      "subjects": [
+        "O1",
+        "O3"
+      ],
+      "targets": [
+        "C1"
+      ],
+      "antecedents": [
+        "O1",
+        "O3",
+        "C2",
+        "B1"
+      ],
+      "condition": "All antecedents hold; the reader must display stored content offline after restart and no durable readable copy is accessible. No alternative reachable source in this bounded scenario.",
+      "logic": "sufficient",
+      "force": "hard",
+      "text": "Remote-only authority AND no accessible durable copy AND offline after restart preclude satisfying the read requirement under these premises; remote-only authority alone does not establish that outcome.",
+      "state": "current",
+      "epistemic": "derived",
+      "authority": "hypothetical",
+      "sources": [
+        "S1"
+      ],
+      "scope": "Bounded offline-after-restart scenario; not all storage designs.",
+      "depends_on": [
+        "Q1",
+        "Q2",
+        "B1",
+        "C2"
+      ]
+    }
+  ],
+  "jobs": [
+    {
+      "id": "J1",
+      "scope_revision": 2,
+      "spaces": [
+        "design",
+        "capability",
+        "scenario"
+      ],
+      "targets": [
+        "Q1",
+        "Q2",
+        "C2"
+      ],
+      "operator": "builtin:combine",
+      "lenses": [],
+      "applicability": "applicable",
+      "expectation": "Examine relevant authority/copy combinations under offline-restart scenario.",
+      "state": "reopened",
+      "outcomes": [],
+      "reason": "New option O5 expands Q2; prior A1 still holds under its exact premises but scope-1 examination is no longer sufficient."
+    },
+    {
+      "id": "J2",
+      "scope_revision": 2,
+      "spaces": [
+        "knowledge",
+        "design"
+      ],
+      "targets": [
+        "Q2"
+      ],
+      "operator": "builtin:challenge",
+      "lenses": [],
+      "applicability": "applicable",
+      "expectation": "Look for a missing offline-copy alternative.",
+      "state": "findings",
+      "outcomes": [
+        "O5"
+      ],
+      "reason": "Synthetic meta pass adds removable copy; feasibility unverified."
+    },
+    {
+      "id": "J3",
+      "scope_revision": 2,
+      "spaces": [
+        "knowledge"
+      ],
+      "targets": [],
+      "operator": "builtin:critique",
+      "lenses": [],
+      "applicability": "applicable",
+      "expectation": "Independent coverage and authority critique.",
+      "state": "pending",
+      "outcomes": [],
+      "reason": "Operator paused before critique."
+    },
+    {
+      "id": "J4",
+      "scope_revision": 2,
+      "spaces": [
+        "problem",
+        "capability"
+      ],
+      "targets": [
+        "B1",
+        "C1"
+      ],
+      "operator": "builtin:derive",
+      "lenses": [],
+      "applicability": "applicable",
+      "expectation": "Identify baseline requirement and necessary capability.",
+      "state": "findings",
+      "outcomes": [
+        "C1"
+      ],
+      "reason": "Baseline unchanged; retained from scope 1 because independent of copy options."
+    },
+    {
+      "id": "J5",
+      "scope_revision": 2,
+      "spaces": [
+        "value",
+        "ecosystem",
+        "evolution"
+      ],
+      "targets": [],
+      "operator": "builtin:reframe",
+      "lenses": [],
+      "applicability": "applicable",
+      "expectation": "Examine actors, boundaries, value and transitions.",
+      "state": "deferred",
+      "outcomes": [],
+      "reason": "Not yet examined; operator pause."
+    }
+  ],
+  "coverage": {
+    "spaces": {
+      "problem": {
+        "state": "partial",
+        "reason": "Only the explicit requirement traced; alternative frames pending.",
+        "jobs": [
+          "J4"
+        ]
+      },
+      "value": {
+        "state": "pending",
+        "reason": "Value and stakeholders deferred.",
+        "jobs": [
+          "J5"
+        ]
+      },
+      "capability": {
+        "state": "partial",
+        "reason": "Requirement traced; interaction scope reopened.",
+        "jobs": [
+          "J1",
+          "J4"
+        ]
+      },
+      "design": {
+        "state": "partial",
+        "reason": "One missing option found; combinations must be re-examined.",
+        "jobs": [
+          "J1",
+          "J2"
+        ]
+      },
+      "ecosystem": {
+        "state": "pending",
+        "reason": "Boundaries/dependencies not explored.",
+        "jobs": [
+          "J5"
+        ]
+      },
+      "scenario": {
+        "state": "partial",
+        "reason": "Only offline-restart scenario registered so far.",
+        "jobs": [
+          "J1"
+        ]
+      },
+      "evolution": {
+        "state": "pending",
+        "reason": "Transitions deferred.",
+        "jobs": [
+          "J5"
+        ]
+      },
+      "knowledge": {
+        "state": "partial",
+        "reason": "Meta discovery complete for this pass, critique pending.",
+        "jobs": [
+          "J2",
+          "J3"
+        ]
+      }
+    },
+    "directions": {
+      "necessary": {
+        "state": "partial",
+        "reason": "One necessary capability traced.",
+        "jobs": [
+          "J4"
+        ]
+      },
+      "natural": {
+        "state": "pending",
+        "reason": "Complementary capabilities not examined.",
+        "jobs": []
+      },
+      "adjacent": {
+        "state": "pending",
+        "reason": "Adjacent innovations not examined.",
+        "jobs": []
+      },
+      "local-pivot": {
+        "state": "partial",
+        "reason": "Two authority mechanisms, three copy candidates; interactions pending.",
+        "jobs": [
+          "J1",
+          "J2"
+        ]
+      },
+      "strategic-pivot": {
+        "state": "pending",
+        "reason": "Alternative purposes not examined.",
+        "jobs": [
+          "J5"
+        ]
+      },
+      "derivative": {
+        "state": "pending",
+        "reason": "Derivative products not examined.",
+        "jobs": [
+          "J5"
+        ]
+      }
+    },
+    "interactions": [
+      {
+        "scope_revision": 2,
+        "factors": [
+          "Q1",
+          "Q2"
+        ],
+        "strength": "targeted higher-order scenario",
+        "evaluated": [
+          "A1 retained only under exact premises; not counted as a current job outcome"
+        ],
+        "excluded": [],
+        "unknown": [
+          "O5 availability and all other unexamined configurations"
+        ],
+        "unexamined": [
+          "Reopened J1"
+        ],
+        "ratio": null,
+        "reason": "No established applicable/extendible denominator after scope expansion."
+      }
+    ],
+    "meta": {
+      "state": "examined",
+      "jobs": [
+        "J2"
+      ],
+      "note": "One missing option registered; not proof of no further omissions."
+    },
+    "critique": {
+      "state": "pending",
+      "jobs": [
+        "J3"
+      ],
+      "note": "Independent final audit still owed."
+    },
+    "semantic": "Synthetic example: two authority mechanisms, one newly discovered copy candidate. No completeness percentage or measured diversity.",
+    "frontier": [
+      "J1",
+      "J3",
+      "J5"
+    ]
+  },
+  "changes": [
+    {
+      "from_revision": 1,
+      "to_revision": 2,
+      "from_scope": 1,
+      "to_scope": 2,
+      "reason": "Meta-discovery added O5; interaction worklist expanded without changing baseline.",
+      "affected": [
+        "Q2",
+        "O5",
+        "A1",
+        "J1",
+        "J4"
+      ],
+      "previous": {
+        "Q2_options": [
+          "O3",
+          "O4"
+        ],
+        "J1": {
+          "scope_revision": 1,
+          "state": "findings",
+          "outcomes": [
+            "A1"
+          ],
+          "examined": "Targeted remote-only/no-copy versus retained-internal-copy case, not all combinations."
+        },
+        "J4": {
+          "scope_revision": 1,
+          "state": "findings",
+          "outcomes": [
+            "C1"
+          ]
+        }
+      },
+      "disposition": "Reopen J1, retain A1 with unchanged narrow antecedents, carry J4 forward because baseline and capability unchanged; register O5 and retain other frontier."
+    }
+  ],
+  "report": {
+    "path": "report.md",
+    "revision": 2
+  }
+}

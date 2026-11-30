@@ -1,0 +1,12 @@
+Café — transport only
+```markdown
+<details>
+<summary>not an actual file</summary>
+
+````text
+  keep spaces
+````
+</details>
+```
+
+No final LF
