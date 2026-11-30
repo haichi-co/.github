@@ -4,7 +4,7 @@ title: "Repository bootstrap"
 description: "Organization repository onboarding guidance and the opt-in ignore-file scaffold."
 sources:
   - resource: "https://github.com/haichi-co/.github/blob/main/README.md"
-    x-haichi-git-blob: "792739a550f584d170019907e8a6a5e48c5a5aeb"
+    x-haichi-git-blob: "fe7d0573fd643178a0c46c0b84b915c3c38a7cbc"
   - resource: "https://github.com/haichi-co/.github/blob/main/templates/base.gitignore"
     x-haichi-git-blob: "62c28e7f5586361047d5638a6c7f3882d28e6a37"
 ---
@@ -18,7 +18,7 @@ For adopting shared GitHub resources, consult the [canonical repository README](
 - Organization-level resources do not make every file an inherited default. The Node CI starter is copied into a consumer's workflows, skills are opt-in, and the baseline ignore-file scaffold must be copied or adopted explicitly; none of those resources applies automatically.
 - The baseline ignore file excludes `node_modules/`, local environment files and common operating-system artifacts, while allowing `.env.example` and `.env.sample`. It is a starter, not an enforced organization-wide policy.
 - The root README is the onboarding guide. Canonical workflow, skill and scaffold files govern their own behavior, and GitHub issues record active requirements and decisions.
-- Decision #3 selects consumer-initiated pull for future skill distribution. The shared skill catalog now defines flat profiles and the validated consumer-owned selector; the read-only pull check resolves an immutable Git snapshot and reports local differences without changing files or index. Local apply and production migration remain separate. Existing topic-based push remains operational until separately authorized transition.
+- Decision #3 selects consumer-initiated pull for future skill distribution. The shared skill catalog now defines flat profiles and the validated consumer-owned selector; the read-only pull check resolves an immutable Git snapshot and reports local differences without changing files or index. Explicit sync applies verified changes locally with a last-applied lock, refuses conflicts, preserves retired/unrelated files and leaves Git operations to the consumer. Disposable end-to-end validation and production migration remain separate. Existing topic-based push remains operational until separately authorized transition.
 - Shared OKF knowledge is centrally maintained and opt-in through a consumer-owned [index link](https://github.com/haichi-co/.github/blob/main/knowledge/index.md). Moving `main` is the default; an exact commit SHA is optional for a historical snapshot. Remove the pointer to opt out. Reading shared knowledge requires no consumer OKF layout, validator, enrollment, App credentials or copied concepts; actual skill files and required relative dependencies remain independently managed via skill sync. Consumer-local requirements and canonical source authority are unchanged.
 - Managed external Action dependencies are pinned to verified full commit SHAs. The README documents deliberate review, updates, rollback and per-surface version policy: consumer commits for copied templates and merged skill sync PRs, current main or exact commit snapshots for knowledge, and conditional future reusable-workflow compatibility tags. No repository-wide semantic release is required.
 - Central-main review and integrity policy is documented in the README and [Main protection](main-protection.md); it is specific to the shared repository and not an inherited consumer default.

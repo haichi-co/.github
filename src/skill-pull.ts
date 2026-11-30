@@ -1,10 +1,11 @@
-// Read-only consumer skill update planning. Source content is data, never executable.
+// Consumer skill planning and explicit local application. Source content is data, never executable.
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { lstat, mkdtemp, open, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import { link, lstat, mkdir, mkdtemp, open, readdir, realpath, rename, rm, rmdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import type { Stats } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import {
@@ -124,7 +125,7 @@ export type FileObservation =
   | { kind: 'file'; digest: string; rawDigest: string };
 type LocalText =
   | { observation: { kind: 'missing' } }
-  | { observation: { kind: 'file'; digest: string; rawDigest: string }; text: string };
+  | { observation: { kind: 'file'; digest: string; rawDigest: string }; text: string; bytes: Buffer; stat: Stats };
 
 export async function canonicalConsumerRoot(root: string): Promise<string> {
   const path = resolve(root);
@@ -141,6 +142,7 @@ function isAllowedLocalPath(path: string): boolean {
 async function locateLocalPath(root: string, path: string) {
   assert(isAllowedLocalPath(path), `Unsafe consumer path: ${path}`);
   const parts = path.split('/');
+  await checkedDirectory(root);
   let current = root;
   for (let i = 0; i < parts.length; i++) {
     const part = parts[i];
@@ -185,7 +187,7 @@ export async function readLocalText(root: string, path: string): Promise<LocalTe
     `Consumer path changed while reading: ${path}`);
     const data = bytes.subarray(0, offset);
     const text = normalizeText(data, path);
-    return { observation: { kind: 'file', digest: digest(text), rawDigest: digest(data) }, text };
+    return { observation: { kind: 'file', digest: digest(text), rawDigest: digest(data) }, text, bytes: data, stat: after };
   } finally { await handle.close(); }
 }
 
@@ -250,7 +252,7 @@ export type PlannedFile = {
   status: FileStatus;
   observed: FileObservation;
   previous?: OwnedFile;
-  expected?: { text: string; digest: string; mode: GitBlob['mode'] };
+  expected?: { text: string; bytes: Uint8Array; digest: string; mode: GitBlob['mode'] };
   conflict?: ConflictReason;
 };
 export type SkillPullPlan = {
@@ -307,7 +309,7 @@ export async function planSkillPull(rootInput: string, withSnapshot: SnapshotPro
       const blob = await snapshot.readBlob(wanted.source);
       const text = sourceText(blob, wanted.source);
       assert(text.length > 0, `Empty canonical managed file: ${wanted.source}`);
-      const expected = { text, digest: digest(text), mode: blob.mode };
+      const expected = { text, bytes: Buffer.from(blob.bytes), digest: digest(text), mode: blob.mode };
       let status: FileStatus;
       let conflict: ConflictReason | undefined;
       if (previous) {
@@ -328,22 +330,342 @@ export async function planSkillPull(rootInput: string, withSnapshot: SnapshotPro
   });
 }
 
-export function formatPlan(plan: SkillPullPlan): string {
+function planLines(plan: SkillPullPlan): string[] {
   return [
     `Source: ${plan.source.repository} @ ${plan.source.commit} (ref ${plan.source.ref})`,
     `Selected: ${plan.selected.join(', ') || '(none)'}`,
     `Added: ${plan.added.join(', ') || '(none)'}`,
     `Removed: ${plan.removed.join(', ') || '(none)'}`,
     ...plan.files.map(file => `${file.status}: ${file.path}${file.conflict ? ` (${file.conflict})` : ''}`),
-    'Read-only check; no consumer files or Git index changed.',
+  ];
+}
+
+export function formatPlan(plan: SkillPullPlan): string {
+  return [...planLines(plan), 'Read-only check; no consumer files or Git index changed.'].join('\n');
+}
+
+const GUARD_NAME = 'skills.syncing';
+type Identity = { dev: number; ino: number };
+function sameIdentity(a: Identity, b: Identity) { return a.dev === b.dev && a.ino === b.ino; }
+function sameObservation(a: FileObservation, b: FileObservation) {
+  return a.kind === 'missing' ? b.kind === 'missing' : b.kind === 'file' &&
+    a.digest === b.digest && a.rawDigest === b.rawDigest;
+}
+async function checkedDirectory(path: string): Promise<Stats> {
+  const stat = await lstat(path);
+  assert(stat.isDirectory() && !stat.isSymbolicLink() && await realpath(path) === path, `Unsafe consumer directory: ${path}`);
+  return stat;
+}
+type DirectoryStamp = { path: string; identity: Identity };
+async function assertDirectories(dirs: DirectoryStamp[]) {
+  for (const { path, identity } of dirs)
+    assert(sameIdentity(await checkedDirectory(path), identity), `Consumer directory changed: ${path}`);
+}
+async function exactName(parent: string, name: string) {
+  const matches = (await readdir(parent)).filter(child => child.toLowerCase() === name.toLowerCase());
+  assert(!matches.length || (matches.length === 1 && matches[0] === name), `Case-aliased consumer path: ${join(parent, name)}`);
+  return matches.length === 1;
+}
+async function parents(root: DirectoryStamp, path: string, created?: string[]): Promise<DirectoryStamp[]> {
+  assert(isAllowedLocalPath(path), `Unsafe consumer path: ${path}`);
+  const dirs = [root];
+  await assertDirectories(dirs);
+  let current = root.path;
+  for (const name of path.split('/').slice(0, -1)) {
+    const exists = await exactName(current, name);
+    const next = join(current, name);
+    if (!exists) {
+      assert(created, `Missing consumer directory: ${next}`);
+      await assertDirectories(dirs);
+      await mkdir(next); // Never follow existing links or silently adopt a concurrent creation.
+      created.push(next);
+    }
+    dirs.push({ path: next, identity: await checkedDirectory(next) });
+    await assertDirectories(dirs);
+    current = next;
+  }
+  return dirs;
+}
+async function verifyObservation(root: string, path: string, expected: FileObservation): Promise<LocalText> {
+  const local = await readLocalText(root, path);
+  assert(sameObservation(local.observation, expected), `Consumer state changed since check: ${path}; rerun check`);
+  return local;
+}
+function message(error: unknown) { return error instanceof Error ? error.message : String(error); }
+
+/** The fixture hook runs before the final revalidation; never supplied by the CLI. */
+export type SyncHooks = { beforePublish?: (path: string) => Promise<void> };
+type Published = { path: string; previous: LocalText; identity: Identity; observation: FileObservation };
+type PublishContext = {
+  root: DirectoryStamp;
+  created: string[];
+  hooks: SyncHooks;
+  onPublished: (record: Published) => void;
+};
+
+/** Stage regular text in a private same-directory temporary directory, then publish.
+ * A hard link installs without clobbering; a same-filesystem rename replaces an
+ * observed unchanged file. Node's path APIs cannot provide atomic compare-and-swap.
+ */
+async function publish(
+  context: PublishContext, path: string, baseline: LocalText, bytes: Uint8Array, mode?: number,
+) {
+  const { root, created, hooks, onPublished } = context;
+  const directoryStamps = await parents(root, path, created);
+  const destination = join(root.path, ...path.split('/'));
+  const parent = dirname(destination);
+  await verifyObservation(root.path, path, baseline.observation);
+  await assertDirectories(directoryStamps);
+  const temporary = await mkdtemp(join(parent, '.haichi-skill-stage-'));
+  let privateStamp: DirectoryStamp | undefined;
+  let stageIdentity: Identity | undefined;
+  const staging = join(temporary, 'content');
+  let published = false;
+  try {
+    privateStamp = { path: temporary, identity: await checkedDirectory(temporary) };
+    await assertDirectories([...directoryStamps, privateStamp]);
+    const handle = await open(staging, 'wx', mode === undefined ? 0o666 : mode & 0o777);
+    try {
+      stageIdentity = await handle.stat();
+      await handle.writeFile(bytes);
+      if (mode !== undefined && process.platform !== 'win32') await handle.chmod(mode & 0o777);
+      await handle.sync();
+    } finally { await handle.close(); }
+    await hooks.beforePublish?.(path);
+    await assertDirectories([...directoryStamps, privateStamp]);
+    const staged = await lstat(staging);
+    assert(staged.isFile() && !staged.isSymbolicLink() && sameIdentity(staged, stageIdentity) &&
+      staged.size === bytes.length, `Staging file changed: ${path}`);
+    const stagedHandle = await open(staging, constants.O_RDONLY | (process.platform === 'win32' ? 0 : constants.O_NOFOLLOW ?? 0));
+    try {
+      const checked = await stagedHandle.stat();
+      assert(sameIdentity(checked, stageIdentity) && checked.size === bytes.length, `Staging file changed: ${path}`);
+      const data = Buffer.alloc(bytes.length + 1);
+      let offset = 0;
+      while (offset < data.length) {
+        const count = (await stagedHandle.read(data, offset, data.length - offset, offset)).bytesRead;
+        if (!count) break;
+        offset += count;
+      }
+      const after = await stagedHandle.stat();
+      assert(offset === bytes.length && digest(data.subarray(0, offset)) === digest(bytes) &&
+        after.mtimeMs === checked.mtimeMs && after.ctimeMs === checked.ctimeMs, `Staged bytes changed: ${path}`);
+    } finally { await stagedHandle.close(); }
+    const actual = await verifyObservation(root.path, path, baseline.observation);
+    if ('stat' in baseline) {
+      assert('stat' in actual && sameIdentity(actual.stat, baseline.stat) &&
+        (actual.stat.mode & 0o777) === (baseline.stat.mode & 0o777), `Consumer file identity or mode changed: ${path}`);
+    }
+    await assertDirectories([...directoryStamps, privateStamp]);
+    const observation: FileObservation = { kind: 'file', digest: digest(normalizeText(bytes, path)), rawDigest: digest(bytes) };
+    if (baseline.observation.kind === 'missing') await link(staging, destination);
+    else await rename(staging, destination);
+    published = true;
+    onPublished({ path, previous: baseline, identity: stageIdentity, observation });
+    const confirmed = await verifyObservation(root.path, path, observation);
+    assert('stat' in confirmed && sameIdentity(confirmed.stat, stageIdentity), `Published file changed: ${path}`);
+  } finally {
+    // Only remove our own known private staging file and empty directory. On
+    // suspicious drift leave them for recovery rather than removing other data.
+    if (privateStamp) {
+      await assertDirectories([...directoryStamps, privateStamp]);
+      let staged: Stats | undefined;
+      try { staged = await lstat(staging); }
+      catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+      if (staged) {
+        assert(stageIdentity && !staged.isSymbolicLink() && sameIdentity(staged, stageIdentity),
+          `Staging file identity changed: ${staging}`);
+        await unlink(staging);
+      } else if (!published) {
+        // Opening/mkdir may fail before any staging file was created.
+        assert(stageIdentity === undefined, `Staging file disappeared: ${staging}`);
+      }
+      await rmdir(temporary);
+    }
+  }
+}
+
+function proposedLock(plan: SkillPullPlan): SkillLock {
+  const files = plan.files.map(file => {
+    if (file.expected) return { skill: file.skill, path: file.path, digest: file.expected.digest };
+    assert(file.previous, `Missing ownership for ${file.path}`);
+    return file.previous; // Retirement and deselection retain baseline ownership.
+  });
+  const next = validateLock({ schema: 'haichi-skill-lock/v1', source: plan.source, selected: plan.selected, files });
+  const prior = plan.previousLock;
+  if (prior && JSON.stringify(prior.selected) === JSON.stringify(next.selected) &&
+    JSON.stringify(prior.files) === JSON.stringify(next.files)) return prior;
+  return next;
+}
+
+export type SkillSyncResult = {
+  plan: SkillPullPlan;
+  installed: string[];
+  updated: string[];
+  adopted: string[];
+  lockChanged: boolean;
+  lock: SkillLock;
+};
+
+/** Explicit local application only. The plan is produced internally, never
+ * deserialized from the caller, and the source provider is invoked once. */
+export async function syncSkillPull(
+  rootInput: string, withSnapshot: SnapshotProvider = withGitSnapshot, hooks: SyncHooks = {},
+): Promise<SkillSyncResult> {
+  const canonical = await canonicalConsumerRoot(rootInput);
+  const root = { path: canonical, identity: await checkedDirectory(canonical) };
+  const plan = await planSkillPull(canonical, withSnapshot);
+  const conflicts = plan.files.filter(file => file.status === 'conflict');
+  assert(!conflicts.length, [
+    'Synchronization refused; unresolved conflicts (no consumer writes):',
+    ...conflicts.map(file => `  ${file.path}: ${file.conflict}`),
+    'Restore last-applied content or reconcile ownership manually; no force option.',
+  ].join('\n'));
+  const lock = proposedLock(plan);
+  const lockChanged = !plan.previousLock || serializeLock(lock) !== serializeLock(plan.previousLock);
+  const installs = plan.files.filter(file => file.status === 'missing');
+  const updates = plan.files.filter(file => file.status === 'outdated');
+  const adopts = plan.files.filter(file => file.status === 'matching_unowned');
+  const result = { plan, installed: installs.map(file => file.path), updated: updates.map(file => file.path),
+    adopted: adopts.map(file => file.path), lockChanged, lock };
+  const writes = plan.files.filter(file => file.status === 'missing' || file.status === 'outdated');
+  const lockBytes = Buffer.from(serializeLock(lock), 'utf8');
+  normalizeText(lockBytes, LOCK_PATH);
+  // All bytes are already validated from the single immutable plan, staged in
+  // memory; retain raw pre-images of updates for an ordinary I/O rollback.
+  const staged = new Map(writes.map(file => {
+    assert(file.expected, `Missing source content: ${file.path}`);
+    const data = Buffer.from(file.expected.bytes);
+    assert(digest(normalizeText(data, file.path)) === file.expected.digest, `Invalid staged content: ${file.path}`);
+    return [file.path, data] as const;
+  }));
+  const originals = new Map<string, LocalText>();
+  const allObservations = [
+    { path: CONSUMER_SELECTION_PATH, observed: plan.declaration },
+    { path: LOCK_PATH, observed: plan.lockObservation }, ...plan.files,
+  ];
+  async function preflight() {
+    await assertDirectories([root]);
+    for (const item of allObservations) originals.set(item.path, await verifyObservation(root.path, item.path, item.observed));
+  }
+  await preflight();
+  const guardParents = await parents(root, LOCK_PATH);
+  const guardParent = guardParents.at(-1)!.path;
+  const guardPath = join(guardParent, GUARD_NAME);
+  assert(!await exactName(guardParent, GUARD_NAME), `Another sync or interrupted sync guard exists: ${guardPath}; reconcile before retrying`);
+  if (!writes.length && !lockChanged) return result;
+  await assertDirectories(guardParents);
+  // Atomic exclusion among cooperating sync processes; do not steal a guard.
+  try { await mkdir(guardPath); }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'EEXIST')
+      throw new Error(`Another sync or interrupted sync guard exists: ${guardPath}; reconcile before retrying`);
+    throw error;
+  }
+  let guard: DirectoryStamp;
+  try { guard = { path: guardPath, identity: await checkedDirectory(guardPath) }; }
+  catch (error) { throw new Error(`Created sync guard could not be confirmed: ${guardPath}; inspect before retrying: ${message(error)}`); }
+  const published: Published[] = [];
+  const created: string[] = [];
+  let lockPublished = false;
+  let failure: unknown;
+  try {
+    // Revalidate after acquiring the guard, before creating destinations.
+    await preflight();
+    const context: PublishContext = { root, created, hooks: { beforePublish: async path => {
+      await hooks.beforePublish?.(path);
+      await assertDirectories([...guardParents, guard]);
+      await verifyObservation(root.path, CONSUMER_SELECTION_PATH, plan.declaration);
+      await verifyObservation(root.path, LOCK_PATH, plan.lockObservation);
+    } }, onPublished: record => published.push(record) };
+    for (const file of writes) {
+      await assertDirectories([...guardParents, guard]);
+      await verifyObservation(root.path, CONSUMER_SELECTION_PATH, plan.declaration);
+      await verifyObservation(root.path, LOCK_PATH, plan.lockObservation);
+      const original = originals.get(file.path)!;
+      await publish(context, file.path, original, staged.get(file.path)!, 'stat' in original ? original.stat.mode : undefined);
+    }
+    // Before lock publication, verify ALL selected files, including adopted and
+    // unchanged files, and ensure declaration/previous lock didn't drift.
+    await assertDirectories([...guardParents, guard]);
+    await verifyObservation(root.path, CONSUMER_SELECTION_PATH, plan.declaration);
+    await verifyObservation(root.path, LOCK_PATH, plan.lockObservation);
+    for (const file of plan.files) {
+      const written = published.find(record => record.path === file.path);
+      await verifyObservation(root.path, file.path, written?.observation ?? file.observed);
+    }
+    if (lockChanged) {
+      const oldLock = originals.get(LOCK_PATH)!;
+      await publish({
+        root, created, hooks: { beforePublish: async path => {
+          await hooks.beforePublish?.(path);
+          await assertDirectories([...guardParents, guard]);
+          await verifyObservation(root.path, CONSUMER_SELECTION_PATH, plan.declaration);
+          for (const file of plan.files) {
+            const written = published.find(record => record.path === file.path);
+            await verifyObservation(root.path, file.path, written?.observation ?? file.observed);
+          }
+        } },
+        onPublished: () => { lockPublished = true; },
+      }, LOCK_PATH, oldLock, lockBytes, 'stat' in oldLock ? oldLock.stat.mode : undefined);
+      await assertDirectories([...guardParents, guard]);
+      for (const file of plan.files) {
+        const written = published.find(record => record.path === file.path);
+        await verifyObservation(root.path, file.path, written?.observation ?? file.observed);
+      }
+    }
+  } catch (error) {
+    const recovery: string[] = [];
+    if (!lockPublished) {
+      for (const record of [...published].reverse()) {
+        if (!('bytes' in record.previous)) {
+          recovery.push(`Installed file retained: ${record.path} (never delete on recovery)`);
+          continue;
+        }
+        try {
+          await assertDirectories([...guardParents, guard]);
+          const current = await verifyObservation(root.path, record.path, record.observation);
+          assert('stat' in current && sameIdentity(current.stat, record.identity), 'Written file identity changed');
+          await publish({ root, created, hooks: {}, onPublished: () => {} }, record.path, current,
+            record.previous.bytes, record.previous.stat.mode);
+          recovery.push(`Restored prior bytes: ${record.path}`);
+        } catch (rollbackError) { recovery.push(`Could not safely restore ${record.path}: ${message(rollbackError)}`); }
+      }
+    }
+    failure = new Error([
+      `Synchronization failed: ${message(error)}`,
+      lockPublished ? 'Lock publication occurred but could not be fully confirmed; inspect lock and files.' : 'Last-applied lock was not advanced by this sync.',
+      ...(published.length ? [`Published before failure: ${published.map(record => record.path).join(', ')}`] : ['No managed content published.']),
+      ...recovery, ...(created.length ? [`Created directories may remain: ${created.join(', ')}`] : []),
+      'Inspect the working tree, restore/reconcile prior content if needed, and rerun check before sync.',
+    ].join('\n'));
+  } finally {
+    try {
+      await assertDirectories([...guardParents, guard]);
+      await rmdir(guard.path);
+    } catch (error) {
+      failure = new Error(`${failure ? message(failure) + '\n' : lockPublished ? 'Lock was written and verified; sync guard cleanup failed.\n' : ''}Cannot safely remove sync guard ${guard.path}: ${message(error)}. Inspect state and recover manually.`);
+    }
+  }
+  if (failure) throw failure;
+  return result;
+}
+
+export function formatSync(result: SkillSyncResult): string {
+  return [...planLines(result.plan),
+    `Installed: ${result.installed.length}; updated: ${result.updated.length}; adopted: ${result.adopted.length}`,
+    `Lock: ${result.lockChanged ? 'updated' : 'unchanged'} @ ${result.lock.source.commit}`,
+    'Retired/deselected files preserved. No Git index or commits changed; review local changes before committing.',
   ].join('\n');
 }
 
 async function main() {
   const args = process.argv.slice(2);
-  assert(args[0] === 'check' && args.length <= 2, 'Usage: node src/skill-pull.ts check [consumer-root]');
-  console.log(formatPlan(await planSkillPull(args[1] ?? process.cwd())));
+  assert((args[0] === 'check' || args[0] === 'sync') && args.length <= 2, 'Usage: node src/skill-pull.ts check|sync [consumer-root]');
+  const root = args[1] ?? process.cwd();
+  if (args[0] === 'check') console.log(formatPlan(await planSkillPull(root)));
+  else console.log(formatSync(await syncSkillPull(root)));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  main().catch(error => { console.error(error instanceof Error ? error.message : 'Skill check failed'); process.exitCode = 1; });
+  main().catch(error => { console.error(error instanceof Error ? error.message : 'Skill operation failed'); process.exitCode = 1; });
 }

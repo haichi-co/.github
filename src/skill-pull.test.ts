@@ -1,14 +1,14 @@
 import { strict as assert } from 'node:assert';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { access, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { access, chmod, lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { DEFAULT_SKILL_SOURCE, type SkillSource } from './skill-catalog.ts';
 import {
-  canonicalConsumerRoot, formatPlan, LOCK_PATH, normalizeText, parseLock, planSkillPull,
-  readLocalText, runSnapshotGit, serializeLock, validateLock, withGitSnapshot,
+  canonicalConsumerRoot, formatPlan, formatSync, LOCK_PATH, normalizeText, parseLock, planSkillPull,
+  readLocalText, runSnapshotGit, serializeLock, syncSkillPull, validateLock, withGitSnapshot,
   type GitBlob, type GitRunner, type SkillLock, type SnapshotProvider,
 } from './skill-pull.ts';
 
@@ -243,6 +243,11 @@ test('actual Git fixture fetch resolves one immutable source snapshot even if br
   assert.equal((await planSkillPull(a, fixture)).source.commit, first);
   await put(a, selectionPath, JSON.stringify({ profiles: ['core'], source: { ...DEFAULT_SKILL_SOURCE, ref: 'refs/tags/fixture-v1' } }));
   assert.equal((await planSkillPull(a, fixture)).source.commit, first);
+  const fetchedBefore = tempDirs.length;
+  const applied = await syncSkillPull(a, fixture);
+  assert.equal(tempDirs.length, fetchedBefore + 1);
+  assert.equal(applied.lock.source.commit, first);
+  assert.equal(await readFile(join(a, target('alpha')), 'utf8'), 'old\n');
   // Real Git tree symlink: its link target must not be read as text.
   git(repo, 'update-index', '--cacheinfo', '120000', git(repo, 'hash-object', '-w', 'skills/beta/SKILL.md').toString().trim(), 'skills/beta/SKILL.md');
   git(repo, '-c', 'user.name=fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-m', 'unsafe symlink');
@@ -272,4 +277,277 @@ test('CLI reports missing declaration with nonzero exit and does not create file
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Missing .haichi\/skills.json/);
   assert.deepEqual(await readdir(root), []);
+});
+
+const guardPath = '.haichi/skills.syncing';
+const readLock = async (root: string) => parseLock((await readFile(join(root, LOCK_PATH), 'utf8')).replace(/\r\n/g, '\n'));
+async function absent(root: string, path: string) { await assert.rejects(access(join(root, path)), { code: 'ENOENT' }); }
+async function ensureNoTemps(root: string) {
+  const walk = async (path: string) => {
+    for (const item of await readdir(path, { withFileTypes: true })) {
+      assert(!item.name.startsWith('.haichi-skill-stage-') && item.name !== 'skills.syncing', `Temporary state remains: ${item.name}`);
+      if (item.isDirectory() && item.name !== '.git') await walk(join(path, item.name));
+    }
+  };
+  await walk(root);
+}
+test('explicit sync installs union and all selections, stores exact provenance, and no-ops on unrelated upstream commits', async t => {
+  const catalog = manifest([entry('alpha'), entry('beta'), entry('gamma')], { core: ['beta'] });
+  const blobs = { 'skills/alpha/SKILL.md': raw('alpha\n'), 'skills/beta/SKILL.md': raw('beta\r\n'), 'skills/gamma/SKILL.md': raw('gamma\r\r\n') };
+  const root = await consumer(t, { skills: ['alpha'], profiles: ['core'] });
+  const index = await readFile(join(root, '.git/index'));
+  await put(root, 'local.txt', 'dirty unrelated\n');
+  await put(root, '.github/workflows/unrelated.yml', 'untouched\n');
+  let calls = 0;
+  const snapshot: SnapshotProvider = (source, use) => { calls++; return provider(catalog, blobs, shaA)(source, use); };
+  const first = await syncSkillPull(root, snapshot);
+  assert.equal(calls, 1);
+  assert.deepEqual(first.installed, [target('alpha'), target('beta')]);
+  assert.deepEqual(first.lock.selected, ['alpha', 'beta']);
+  assert.equal(first.lock.source.commit, shaA);
+  assert.equal(await readFile(join(root, target('beta')), 'utf8'), 'beta\r\n');
+  assert.match(formatSync(first), /Installed: 2; updated: 0; adopted: 0/);
+  assert.deepEqual(await readLock(root), first.lock);
+  assert((await planSkillPull(root, snapshot)).files.every(file => file.status === 'current'));
+  const previous = await inventory(root);
+  const priorStat = await lstat(join(root, LOCK_PATH));
+  const next = await syncSkillPull(root, provider(catalog, blobs, shaB));
+  assert(!next.lockChanged);
+  assert.equal(next.lock.source.commit, shaA);
+  assert.deepEqual(await inventory(root), previous);
+  const afterStat = await lstat(join(root, LOCK_PATH));
+  assert.equal(afterStat.ino, priorStat.ino);
+  assert.equal(afterStat.mtimeMs, priorStat.mtimeMs);
+  await put(root, selectionPath, JSON.stringify({ profiles: ['all'] }));
+  const all = await syncSkillPull(root, provider(catalog, blobs, shaB));
+  assert.deepEqual(all.installed, [target('gamma')]);
+  assert.equal(all.lock.source.commit, shaB);
+  assert.deepEqual(all.lock.selected, ['alpha', 'beta', 'gamma']);
+  assert.equal(await readFile(join(root, target('gamma')), 'utf8'), 'gamma\r\r\n');
+  assert((await planSkillPull(root, provider(catalog, blobs, shaB))).files.every(f => f.status === 'current'));
+  assert.equal(await readFile(join(root, 'AGENTS.md'), 'utf8'), 'unrelated\n');
+  assert.equal(await readFile(join(root, 'local.txt'), 'utf8'), 'dirty unrelated\n');
+  assert.equal(await readFile(join(root, '.github/workflows/unrelated.yml'), 'utf8'), 'untouched\n');
+  assert.deepEqual(await readFile(join(root, '.git/index')), index);
+  await ensureNoTemps(root);
+});
+
+test('sync deliberately adopts matching CRLF, updates baseline, retains retirement/deselection and adds profile members', async t => {
+  const root = await consumer(t);
+  const old = manifest([entry('alpha', ['SKILL.md', 'old.md']), entry('beta'), entry('gone')], { core: ['alpha', 'beta', 'gone'] });
+  const oldBlobs = { 'skills/alpha/SKILL.md': raw('old\n'), 'skills/alpha/old.md': raw('retire\n'),
+    'skills/beta/SKILL.md': raw('beta\n'), 'skills/gone/SKILL.md': raw('gone\n') };
+  await put(root, target('alpha'), 'old\r\n');
+  const inode = (await lstat(join(root, target('alpha')))).ino;
+  const first = await syncSkillPull(root, provider(old, oldBlobs, shaA));
+  assert.deepEqual(first.adopted, [target('alpha')]);
+  assert.equal((await lstat(join(root, target('alpha')))).ino, inode);
+  assert.equal(await readFile(join(root, target('alpha')), 'utf8'), 'old\r\n');
+  const next = manifest([entry('alpha'), entry('beta'), entry('delta')], { core: ['alpha', 'delta'] });
+  const nextBlobs = { 'skills/alpha/SKILL.md': raw('new\n'), 'skills/delta/SKILL.md': raw('delta\n') };
+  await put(root, target('beta'), 'local deselected content\n');
+  await put(root, target('alpha', 'old.md'), 'local retired content\n');
+  const result = await syncSkillPull(root, provider(next, nextBlobs, shaB));
+  assert.deepEqual(result.updated, [target('alpha')]);
+  assert.deepEqual(result.installed, [target('delta')]);
+  assert.deepEqual(result.plan.removed, ['beta', 'gone']);
+  assert.deepEqual(result.lock.selected, ['alpha', 'delta']);
+  assert.equal(result.lock.files.length, 5);
+  assert.equal(result.lock.files.find(f => f.path === target('beta'))?.digest, sha('beta\n'));
+  assert.equal(await readFile(join(root, target('beta')), 'utf8'), 'local deselected content\n');
+  assert.equal(await readFile(join(root, target('alpha', 'old.md')), 'utf8'), 'local retired content\n');
+  assert.equal(await readFile(join(root, target('gone')), 'utf8'), 'gone\n');
+  const inventoryBefore = await inventory(root);
+  assert(!(await syncSkillPull(root, provider(next, nextBlobs, shaB))).lockChanged);
+  assert.deepEqual(await inventory(root), inventoryBefore);
+  await ensureNoTemps(root);
+});
+
+test('all unresolved conflicts refuse entire sync before any writes; source mismatch and path aliases also fail closed', async t => {
+  const root = await consumer(t);
+  const beforeManifest = manifest([entry('alpha'), entry('beta')], { core: ['alpha', 'beta'] });
+  await syncSkillPull(root, provider(beforeManifest, { 'skills/alpha/SKILL.md': raw('a\n'), 'skills/beta/SKILL.md': raw('b\n') }, shaA));
+  await put(root, target('alpha'), 'locally edited\n');
+  await unlink(join(root, target('beta')));
+  await put(root, target('delta'), 'unowned conflict\n');
+  const next = manifest([entry('alpha'), entry('beta'), entry('delta'), entry('epsilon')], { core: ['alpha', 'beta', 'delta', 'epsilon'] });
+  const expected = { 'skills/alpha/SKILL.md': raw('new a\n'), 'skills/beta/SKILL.md': raw('new b\n'),
+    'skills/delta/SKILL.md': raw('delta\n'), 'skills/epsilon/SKILL.md': raw('epsilon\n') };
+  const original = await inventory(root);
+  await assert.rejects(syncSkillPull(root, provider(next, expected)), error => {
+    const text = String(error);
+    assert.match(text, /owned_modified/);
+    assert.match(text, /owned_missing/);
+    assert.match(text, /unowned_nonmatching/);
+    return true;
+  });
+  assert.deepEqual(await inventory(root), original);
+  await absent(root, target('epsilon'));
+  await put(root, selectionPath, JSON.stringify({ profiles: ['core'], source: { ...DEFAULT_SKILL_SOURCE, ref: 'other' } }));
+  const sourceMismatch = await inventory(root);
+  await assert.rejects(syncSkillPull(root, provider(next, expected)), /source differs/);
+  assert.deepEqual(await inventory(root), sourceMismatch);
+  const other = await consumer(t);
+  await put(other, '.Agents/local.txt', 'unrelated\n');
+  const alias = await inventory(other);
+  await assert.rejects(syncSkillPull(other, provider(manifest(), { 'skills/alpha/SKILL.md': raw('a\n') })), /Case-aliased/);
+  assert.deepEqual(await inventory(other), alias);
+});
+
+test('drift after planning but before apply is detected without any managed mutation', async t => {
+  const root = await consumer(t);
+  const initial = await inventory(root);
+  const changing: SnapshotProvider = async (_source, use) => use({ commit: shaA, async readBlob(path) {
+    if (path === '.github/skill-sync.json') return raw(JSON.stringify(manifest()));
+    await put(root, selectionPath, JSON.stringify({ skills: [] })); // Source callback simulates a separate editor.
+    return raw('a\n');
+  } });
+  await assert.rejects(syncSkillPull(root, changing), /Consumer state changed since check: .haichi\/skills.json/);
+  const after = await inventory(root);
+  delete initial[selectionPath]; delete after[selectionPath];
+  assert.deepEqual(after, initial);
+  await absent(root, LOCK_PATH);
+  await ensureNoTemps(root);
+});
+
+test('ordinary I/O failure during update rolls back previous bytes and mode; leaves old lock and unrelated index intact', async t => {
+  const root = await consumer(t);
+  const catalog = manifest([entry('alpha'), entry('beta')], { core: ['alpha', 'beta'] });
+  const oldSource = provider(catalog, { 'skills/alpha/SKILL.md': raw('old a\r\n'), 'skills/beta/SKILL.md': raw('old b\n') }, shaA);
+  await syncSkillPull(root, oldSource);
+  if (process.platform !== 'win32') await chmod(join(root, target('alpha')), 0o640);
+  const before = await inventory(root);
+  const oldMode = (await lstat(join(root, target('alpha')))).mode & 0o777;
+  const newSource = provider(catalog, { 'skills/alpha/SKILL.md': raw('new a\n'), 'skills/beta/SKILL.md': raw('new b\n') }, shaB);
+  await assert.rejects(syncSkillPull(root, newSource, { async beforePublish(path) {
+    if (path === target('beta')) throw Object.assign(new Error('fixture I/O failure'), { code: 'EIO' });
+  } }), /Restored prior bytes: .agents\/skills\/alpha\/SKILL.md/);
+  assert.deepEqual(await inventory(root), before);
+  assert.equal((await lstat(join(root, target('alpha')))).mode & 0o777, oldMode);
+  assert.equal((await readLock(root)).source.commit, shaA);
+  await ensureNoTemps(root);
+});
+
+test('drift during publication is not clobbered, including user changes to already-written content', async t => {
+  const root = await consumer(t);
+  const catalog = manifest([entry('alpha'), entry('beta')], { core: ['alpha', 'beta'] });
+  await syncSkillPull(root, provider(catalog, { 'skills/alpha/SKILL.md': raw('a\n'), 'skills/beta/SKILL.md': raw('b\n') }, shaA));
+  const lockBefore = await readFile(join(root, LOCK_PATH));
+  const source = provider(catalog, { 'skills/alpha/SKILL.md': raw('new a\n'), 'skills/beta/SKILL.md': raw('new b\n') }, shaB);
+  await assert.rejects(syncSkillPull(root, source, { async beforePublish(path) {
+    if (path === target('beta')) {
+      await put(root, target('alpha'), 'edited after publish\n');
+      await put(root, target('beta'), 'edited before publish\n');
+    }
+  } }), /Could not safely restore .agents\/skills\/alpha\/SKILL.md/);
+  assert.equal(await readFile(join(root, target('alpha')), 'utf8'), 'edited after publish\n');
+  assert.equal(await readFile(join(root, target('beta')), 'utf8'), 'edited before publish\n');
+  assert.deepEqual(await readFile(join(root, LOCK_PATH)), lockBefore);
+  await ensureNoTemps(root);
+});
+
+test('lock publication failure retains installs for explicit adoption; another run or stale guard refuses before mutation', async t => {
+  const root = await consumer(t);
+  const source = provider(manifest(), { 'skills/alpha/SKILL.md': raw('a\n') });
+  const index = await readFile(join(root, '.git/index'));
+  await assert.rejects(syncSkillPull(root, source, { async beforePublish(path) {
+    if (path === target('alpha')) await assert.rejects(syncSkillPull(root, source), /Another sync or interrupted sync guard/);
+    if (path === LOCK_PATH) throw new Error('fixture lock publication failure');
+  } }), /Installed file retained: .agents\/skills\/alpha\/SKILL.md/);
+  assert.equal(await readFile(join(root, target('alpha')), 'utf8'), 'a\n');
+  await absent(root, LOCK_PATH);
+  await ensureNoTemps(root);
+  assert.equal((await planSkillPull(root, source)).files[0].status, 'matching_unowned');
+  assert.deepEqual((await syncSkillPull(root, source)).adopted, [target('alpha')]);
+  assert.deepEqual(await readFile(join(root, '.git/index')), index);
+  await mkdir(join(root, guardPath));
+  const before = await inventory(root);
+  await assert.rejects(syncSkillPull(root, source), /Another sync or interrupted sync guard/);
+  assert.deepEqual(await inventory(root), before);
+});
+
+test('revalidate staged bytes and reject parent replacement with a symlink without writing outside consumer', async t => {
+  const root = await consumer(t);
+  const source = provider(manifest(), { 'skills/alpha/SKILL.md': raw('alpha\n') });
+  await assert.rejects(syncSkillPull(root, source, { async beforePublish(path) {
+    const parent = dirname(join(root, path));
+    const stage = (await readdir(parent)).find(name => name.startsWith('.haichi-skill-stage-'))!;
+    await writeFile(join(parent, stage, 'content'), 'other\n');
+  } }), /Staged bytes changed/);
+  await absent(root, target('alpha'));
+  await absent(root, LOCK_PATH);
+  await ensureNoTemps(root);
+  // Symlink creation on Windows may require developer mode; hosted Linux runs this case.
+  if (process.platform === 'win32') return;
+  const outside = await temp(t);
+  await put(outside, 'SKILL.md', 'outside\n');
+  await assert.rejects(syncSkillPull(root, source, { async beforePublish(path) {
+    const parent = dirname(join(root, path));
+    await rename(parent, parent + '-moved');
+    await symlink(outside, parent, 'dir');
+  } }), /Consumer directory|Unsafe consumer directory/);
+  assert.equal(await readFile(join(outside, 'SKILL.md'), 'utf8'), 'outside\n');
+  assert.deepEqual(await readdir(outside), ['SKILL.md']);
+  await absent(root, LOCK_PATH);
+});
+
+test('abrupt interruption after content publication never advances lock; stale guard is explicit', async t => {
+  const root = await consumer(t);
+  const source = provider(manifest(), { 'skills/alpha/SKILL.md': raw('a\n') }, shaA);
+  const idx = await readFile(join(root, '.git/index'));
+  const script = `
+    import { syncSkillPull, LOCK_PATH } from './src/skill-pull.ts';
+    const root = process.argv[1];
+    const catalog = ${JSON.stringify(manifest())};
+    const provider = async (_source, use) => use({commit: '${shaA}', async readBlob(path) {
+      return {mode:'100644',bytes:Buffer.from(path === '.github/skill-sync.json' ? JSON.stringify(catalog) : 'a\\n')};
+    }});
+    await syncSkillPull(root, provider, {async beforePublish(path){ if(path === LOCK_PATH) process.exit(91); }});
+  `;
+  const result = spawnSync(process.execPath, ['--input-type=module', '--eval', script, root], { encoding: 'utf8' });
+  assert.equal(result.status, 91, result.stderr);
+  assert.equal(await readFile(join(root, target('alpha')), 'utf8'), 'a\n');
+  await absent(root, LOCK_PATH);
+  assert((await lstat(join(root, guardPath))).isDirectory());
+  assert.deepEqual(await readFile(join(root, '.git/index')), idx);
+  assert.equal((await planSkillPull(root, source)).files[0].status, 'matching_unowned');
+  await assert.rejects(syncSkillPull(root, source), /Another sync or interrupted sync guard/);
+});
+
+test('explicit empty selection writes only initial provenance and repeated sync is a no-op', async t => {
+  const root = await consumer(t, { skills: [] });
+  const source = provider(manifest(), {});
+  const result = await syncSkillPull(root, source);
+  assert(result.lockChanged);
+  assert.deepEqual(result.lock.selected, []);
+  assert.deepEqual(result.lock.files, []);
+  await absent(root, '.agents');
+  const before = await inventory(root);
+  assert(!(await syncSkillPull(root, source)).lockChanged);
+  assert.deepEqual(await inventory(root), before);
+  await ensureNoTemps(root);
+});
+
+test('actual filesystem permission failure does not advance lock or overwrite blocked file', async t => {
+  if (process.platform === 'win32' || process.getuid?.() === 0) {
+    t.skip('POSIX non-root permission semantics required');
+    return;
+  }
+  const root = await consumer(t);
+  const catalog = manifest([entry('alpha'), entry('beta')], { core: ['alpha', 'beta'] });
+  const old = provider(catalog, { 'skills/alpha/SKILL.md': raw('a\n'), 'skills/beta/SKILL.md': raw('b\n') }, shaA);
+  await syncSkillPull(root, old);
+  const beforeLock = await readFile(join(root, LOCK_PATH));
+  const index = await readFile(join(root, '.git/index'));
+  const blocked = dirname(join(root, target('beta')));
+  try {
+    const newer = provider(catalog, { 'skills/alpha/SKILL.md': raw('A\n'), 'skills/beta/SKILL.md': raw('B\n') }, shaB);
+    await assert.rejects(syncSkillPull(root, newer, { async beforePublish(path) {
+      if (path === target('beta')) await chmod(blocked, 0o500);
+    } }), /Synchronization failed:.*EACCES|Synchronization failed:.*EPERM/s);
+    assert.equal(await readFile(join(root, target('alpha')), 'utf8'), 'a\n');
+    assert.equal(await readFile(join(root, target('beta')), 'utf8'), 'b\n');
+    assert.deepEqual(await readFile(join(root, LOCK_PATH)), beforeLock);
+    assert.deepEqual(await readFile(join(root, '.git/index')), index);
+  } finally { await chmod(blocked, 0o700); }
 });
