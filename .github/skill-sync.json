@@ -13,5 +13,10 @@
       ],
       "opt_in_topic": "haichi-skill-issue-lifecycle"
     }
-  ]
+  ],
+  "profiles": {
+    "core": [
+      "issue-lifecycle"
+    ]
+  }
 }
