@@ -43,6 +43,14 @@ function safeSegment(segment: string): boolean {
   return SAFE_SEGMENT.test(segment) && !segment.endsWith('.') && !WINDOWS_DEVICE.test(segment);
 }
 
+export function isSkillId(value: unknown): value is string {
+  return identifier(value) && safeSegment(value) && value !== 'all';
+}
+
+export function isManagedRelativePath(value: unknown): value is string {
+  return typeof value === 'string' && value.split('/').every(safeSegment);
+}
+
 export function validateManifest(raw: unknown): SkillSyncManifest {
   const value = object(raw);
   assert(value.schema === 'haichi-skill-sync/v3', 'Unsupported manifest schema');
@@ -54,7 +62,7 @@ export function validateManifest(raw: unknown): SkillSyncManifest {
   const skills = value.skills.map((raw: unknown): SkillSyncEntry => {
     const entry = object(raw);
     exactKeys(entry, ['skill', 'source', 'destination', 'managed_files', 'opt_in_topic']);
-    assert(identifier(entry.skill) && safeSegment(entry.skill) && entry.skill !== 'all', 'Invalid skill');
+    assert(isSkillId(entry.skill), 'Invalid skill');
     assert(!identifiers.has(entry.skill), 'Duplicate skill');
     identifiers.add(entry.skill);
     assert(entry.source === `skills/${entry.skill}`, 'Unexpected skill source');
@@ -63,7 +71,7 @@ export function validateManifest(raw: unknown): SkillSyncManifest {
     const files = new Set<string>();
     const prefixes = new Map<string, string>();
     for (const path of entry.managed_files) {
-      assert(typeof path === 'string' && path.split('/').every(safeSegment), `Invalid file: ${path}`);
+      assert(isManagedRelativePath(path), `Invalid file: ${path}`);
       const normalized = path.toLowerCase();
       assert(![...files].some(previous => previous === normalized || previous.startsWith(normalized + '/') || normalized.startsWith(previous + '/')), `Duplicate or overlapping managed file: ${path}`);
       const parts = path.split('/');
