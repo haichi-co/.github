@@ -4,11 +4,11 @@ title: "Skill synchronization"
 description: "Canonical skill-sync manifest, protected execution policy, credential isolation, workflow, implementation, and regression checks."
 sources:
   - resource: "https://github.com/haichi-co/.github/blob/main/.github/skill-sync.json"
-    x-haichi-git-blob: "4dc7a55ef8b1e06959f43f4d8b75c446ca4891f4"
+    x-haichi-git-blob: "9a2f783b8dbbb003d86bfa73fa4893e8e8cae34a"
   - resource: "https://github.com/haichi-co/.github/blob/main/.github/workflows/sync-skills.yml"
-    x-haichi-git-blob: "cee5c2a8b0ee9f6514ee067135ef304e7f2ae558"
+    x-haichi-git-blob: "14d7b428bce5366ba8a4663c300ca0484a25ac2d"
   - resource: "https://github.com/haichi-co/.github/blob/main/src/skill-sync.ts"
-    x-haichi-git-blob: "60137a83a934dbc8d44e90f51405de3e4f8796a9"
+    x-haichi-git-blob: "f9b879f22f6a28bbe46a77df0dd3afc9f503a033"
   - resource: "https://github.com/haichi-co/.github/blob/main/src/skill-sync.test.ts"
     x-haichi-git-blob: "213a0a2e1d7c81489f7669a6b09a4d317cc851f8"
   - resource: "https://github.com/haichi-co/.github/blob/main/.github/skill-sync-policy.json"
@@ -19,6 +19,10 @@ sources:
     x-haichi-git-blob: "59e7a6b5b3846d48715c97535d948f80c80b0a85"
   - resource: "https://github.com/haichi-co/.github/blob/main/tsconfig.json"
     x-haichi-git-blob: "dbd56b258297799bb598ed6ea861187cf5468e2b"
+  - resource: "https://github.com/haichi-co/.github/blob/main/src/skill-catalog.ts"
+    x-haichi-git-blob: "e22e1506517d953762edcf34072cfc73443659cf"
+  - resource: "https://github.com/haichi-co/.github/blob/main/src/skill-catalog.test.ts"
+    x-haichi-git-blob: "38164f308523bd4718cff7f49806a520bc9b5a2b"
 ---
 
 # Skill synchronization
@@ -28,6 +32,7 @@ For centrally managed, opt-in skill distribution, consult the [canonical manifes
 ## Key facts and constraints
 
 - The v3 manifest defines each skill's source, destination, explicit managed files and unique enrollment topic. Repositories opt into each skill independently through that topic; installing the organization App alone does not enroll them.
+- Decision #3 selects consumer-initiated manual pull as the target architecture. The shared v3 catalog additionally supports optional flat named profiles; `core` contains issue-lifecycle, and reserved `all` selects all current catalog entries at resolution time. The [pure catalog/selection module](https://github.com/haichi-co/.github/blob/main/src/skill-catalog.ts) validates the separate consumer declaration `.haichi/skills.json` (individual skills/profile union, optional HTTPS source and ref, explicit empty selection). Invalid IDs, members, source or unsafe paths fail. It performs no fetching, local mutation or privileged operation. Check/sync and migration remain follow-up work; this contract does not enroll repositories in the existing push workflow.
 - When synchronization is enabled, discovery uses an organization-scoped read-only token; the writer token is restricted to the unique union of discovered target repositories. No targets means no writer token. The engine rechecks repository identity, enrollment and default branch before each write.
 - Synchronization creates or updates one reviewable PR per repository-skill pair, never auto-merges, and makes no writes when the default branch or pending PR already matches. Unexpected branch changes fail closed; only manifest-managed files are changed, without executing target code or modifying repository-specific agent instructions, unrelated skills or workflows.
 - Removing a topic stops updates for that skill without deleting its existing files or affecting other enrollments. When enabled, the hosted workflow reconciles on relevant main updates, daily at 05:19 UTC, or on manual dispatch, which defaults to a dry run.
