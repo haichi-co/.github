@@ -97,3 +97,26 @@ test('delegation reference includes positive, negative, and exception scenarios'
     assert.ok(row?.includes(outcome), `missing or weakened contract case: ${scenario}`);
   }
 });
+
+test('discussion screening is linked at required transitions and distributed with the skill', () => {
+  const skill = read('skills/issue-lifecycle/SKILL.md');
+  const reference = 'references/discussion-screening.md';
+  const link = `[discussion screening](${reference})`;
+  // Guard against accidentally dropping a transition link or shipping a dangling reference.
+  for (const [heading, expectedLinks] of [
+    ['Source of truth and scope', 1],
+    ['Research and decision phase', 1],
+    ['Execution', 2],
+    ['Completion and handoff', 1],
+  ] as const) {
+    const section = skill.split(`## ${heading}\n`)[1]?.split('\n## ')[0];
+    assert.ok(section, `missing lifecycle section: ${heading}`);
+    assert.ok(section.split(link).length - 1 >= expectedLinks, `missing screening links in ${heading}`);
+  }
+  const path = `skills/issue-lifecycle/${reference}`;
+  assert.ok(read(path).trim());
+  const catalog = JSON.parse(read('.github/skill-sync.json'));
+  const entry = catalog.skills.find((item: { skill: string }) => item.skill === 'issue-lifecycle');
+  assert.ok(entry?.managed_files.includes(reference));
+  assert.ok(read('knowledge/issue-lifecycle.md').includes('/blob/main/' + path));
+});

@@ -4,7 +4,7 @@ title: "Skill synchronization"
 description: "Canonical skill catalog, manual pull synchronization, retired push execution, retained credential risk and regression checks."
 sources:
   - resource: "https://github.com/haichi-co/.github/blob/main/.github/skill-sync.json"
-    x-haichi-git-blob: "58894d9073e4e5d00ba4749cb8d86ac24f22c7af"
+    x-haichi-git-blob: "6562fd1db38cbcad372655f8f86b1615be6c1471"
   - resource: "https://github.com/haichi-co/.github/blob/main/.github/workflows/verify.yml"
     x-haichi-git-blob: "c1f714729b8678cbc5b2e66a700b7f477c382c21"
   - resource: "https://github.com/haichi-co/.github/blob/main/src/skill-catalog.ts"

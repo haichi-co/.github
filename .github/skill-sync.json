@@ -10,6 +10,7 @@
         "SKILL.md",
         "references/decisions.md",
         "references/delegation.md",
+        "references/discussion-screening.md",
         "references/task-readiness.md"
       ],
       "opt_in_topic": "haichi-skill-issue-lifecycle"
