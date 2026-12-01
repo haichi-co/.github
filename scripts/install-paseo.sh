@@ -95,7 +95,11 @@ metadata=$(npm view "$package" dist-tags versions time --json --registry="$regis
   die 'Cannot fetch Paseo release metadata; no installation attempted.'
 target=$(node -e '
 const fs = require("node:fs");
-const m = JSON.parse(fs.readFileSync(0, "utf8"));
+const raw = JSON.parse(fs.readFileSync(0, "utf8"));
+// npm view may return a singleton array even for a single package.
+if (Array.isArray(raw) && raw.length !== 1) throw new Error("Ambiguous release metadata");
+const m = Array.isArray(raw) ? raw[0] : raw;
+if (!m || typeof m !== "object" || Array.isArray(m)) throw new Error("Unusable stable release metadata");
 const stable = v => typeof v === "string" && /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(v);
 function compare(a,b) {
   const x = a.split(".").map(BigInt), y = b.split(".").map(BigInt);
