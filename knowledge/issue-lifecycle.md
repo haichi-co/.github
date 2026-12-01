@@ -4,7 +4,7 @@ title: "Issue lifecycle"
 description: "Canonical agent skill, decision, delegation, discussion-screening and task-readiness references, issue forms, and contract test."
 sources:
   - resource: "https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/SKILL.md"
-    x-haichi-git-blob: "96d1f76d1d2f28aaa4ddf9725ef68654f23d0d1c"
+    x-haichi-git-blob: "771d56ffae282141b67a9cc8a4d7cd5d459c3910"
   - resource: "https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/references/decisions.md"
     x-haichi-git-blob: "677cdab014bc322e5d8c53d6ecf306f2776fddb0"
   - resource: "https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/references/delegation.md"
@@ -28,3 +28,5 @@ For GitHub-native research, decisions, planning, and implementation, consult the
 The [assignment-based delegation reference](https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/references/delegation.md) defines bounded owner-issued authority, its provenance and revocation, and eligible independent PR review without altering the Decision mechanism. Delegated authority is not a permission grant or automatic merge approval; the [central repository policy](https://github.com/haichi-co/.github/blob/main/AGENTS.md) still requires personal owner approval for agent-authored central PRs. Consumers may opt in by manual pull of the catalog-selected skill, including this reference; local repository policy and native protections always take precedence. Distribution is guidance, not enforcement.
 
 The [discussion-screening reference](https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/references/discussion-screening.md) requires active agents to refresh relevant issue, ancestor, Decision and PR discussion at dependent transitions, including review bodies and edits. It separates structured approval from accompanying text and requires authorized, deduplicated dispositions of material feedback. It neither changes native approval rules nor detects feedback when no agent is running or eliminates read/action races.
+
+The lifecycle's execution step also defines [test admission and maintenance](https://github.com/haichi-co/.github/blob/main/skills/issue-lifecycle/SKILL.md#execution): justify new or changed coverage by its observable contract in the owning issue or PR. This is a review convention, not a test-count quota or a new automated merge gate.
