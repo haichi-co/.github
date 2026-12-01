@@ -37,3 +37,63 @@ test('Decision issue rule is not duplicated outside its canonical reference', ()
       assert.equal(content.includes(signature), false, `${signature} must live only in ${decisionsPath}; found in ${path}`);
   }
 });
+
+const delegationPath = 'skills/issue-lifecycle/references/delegation.md';
+
+test('delegated authority is canonical, bounded, and linked at execution and review', () => {
+  const delegation = read(delegationPath);
+  const skill = read('skills/issue-lifecycle/SKILL.md');
+  for (const phrase of [
+    'owner-issued assignment of a bounded issue to a non-owner contributor',
+    'without routine owner reapproval',
+    'assignment actor/history',
+    'if provenance or authority cannot be established, stop',
+    'self-assignment of an ordinary issue',
+    'Assignment alone is not permission',
+    "cannot override a child's explicit restrictions",
+    'Revocation or reassignment ends the previous assignment',
+    'Re-read live assignment provenance',
+    'incremental-mode instruction',
+    '[Decision mechanism](decisions.md) unchanged',
+    'participation only, not a new execution or review grant',
+    'genuine independent GitHub approving review of the exact current PR head',
+    'PR authors cannot independently approve their own PRs',
+    'stale-review requirements, branch protections, CODEOWNERS',
+    'any stronger owner-only review gate intact',
+    'Never bypass it, borrow another identity',
+  ]) assert.ok(delegation.includes(phrase), `missing delegation safeguard: ${phrase}`);
+  assert.match(skill, /\[assignment-based delegation\]\(references\/delegation\.md\)/);
+  assert.match(skill, /\[delegated review contract\]\(references\/delegation\.md\)/);
+  assert.match(skill, /existing policies and approval gates first/);
+  assert.doesNotMatch(delegation, /dddominikk|agent-hachi|haichi-co/);
+  const catalog = JSON.parse(read('.github/skill-sync.json'));
+  const entry = catalog.skills.find((item: { skill: string }) => item.skill === 'issue-lifecycle');
+  assert.ok(entry?.managed_files.includes('references/delegation.md'));
+  assert.ok(entry?.managed_files.includes('references/decisions.md'));
+  const knowledge = read('knowledge/issue-lifecycle.md');
+  assert.ok(knowledge.includes('/blob/main/' + delegationPath));
+  assert.ok(knowledge.includes('/blob/main/AGENTS.md'));
+  assert.match(read('AGENTS.md'), /personally reviews and approves the exact current PR head/);
+});
+
+test('delegation reference includes positive, negative, and exception scenarios', () => {
+  // These are textual contract fixtures, not a GitHub authorization engine.
+  const cases: Record<string, string> = {
+    'Owner-assigned pre-approved task': 'without another owner confirmation',
+    'Explicit decision-discretion remit': 'only material alternatives expressly inside the remit',
+    'Sole delegated decider': 'without an extra owner vote',
+    'Mixed-assignee quorum or restriction': 'stop on missing concurrence or disagreement',
+    'Owner-reserved decision': 'does not override it',
+    'Self-assignment or unauthorized assignment': 'no new execution or review grant',
+    'Revoked or reassigned grant': 'stop relying on the former grant',
+    'Scope escalation': 'obtain separately authorized scope',
+    'PR author is the assignee': 'Self-verification only',
+    'Eligible independent review': 'fulfill all remaining merge gates',
+    'Stronger central owner-review exception': 'wait for personal owner approval and required native checks',
+  };
+  const delegation = read(delegationPath);
+  for (const [scenario, outcome] of Object.entries(cases)) {
+    const row = delegation.split('\n').find(line => line.startsWith(`| ${scenario} |`));
+    assert.ok(row?.includes(outcome), `missing or weakened contract case: ${scenario}`);
+  }
+});

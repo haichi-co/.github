@@ -13,7 +13,7 @@ Use this skill when an operator asks to research, plan, decompose, implement, or
 - Use native GitHub Issue **Type**: Feature for new capabilities, Bug for defective behavior, Task for bounded research/planning/implementation/verification, and Decision for a consequential choice. Use Epic only where enabled and genuinely useful; a Feature can own children without becoming an Epic. Do not prefix titles with type names.
 - Use native **sub-issues** to express ownership/decomposition and native **blocked by** relationships only for real prerequisites. Neither issue order, labels, milestone membership, nor parentage alone proves a dependency. Never misrepresent a textual link as a native relationship.
 - Limit changes to the explicitly requested issue(s) and their relevant descendants. A request to complete an issue includes its eligible descendants, not unrelated siblings of the requested root or an unrelated backlog. The operator may **explicitly broaden scope** to additional roots, sibling issues, a milestone, a project, or a wider queue; do not broaden it by inference.
-- Treat planning as distinct from implementation authorization. An explicit request to implement or work autonomously authorizes eligible work within its stated scope, subject to repository protections, approvals, credentials, and separately gated deployment/release/destructive actions. A proposed plan or closed Decision is not by itself permission for those actions.
+- Treat planning as distinct from implementation authorization. An explicit request to implement or work autonomously authorizes eligible work within its stated scope, subject to repository protections, approvals, credentials, and separately gated deployment/release/destructive actions. A proposed plan or closed Decision is not by itself permission for those actions. For owner-issued assignments or delegated authority, read [assignment-based delegation](references/delegation.md) before relying on the grant.
 
 ## Select the smallest useful planning mode
 
@@ -28,7 +28,7 @@ The operator can request either mode. Reuse existing issues before creating dupl
 1. **Establish the baseline.** Inspect implemented behavior and repository conventions; identify concrete evidence, constraints, failure modes, ownership boundaries, current tests, and any prior approved decisions. Separate verified observations from assumptions.
 2. **Research the unresolved questions.** Consider relevant technical alternatives, feasibility, operational cost, security, migration, and recovery where material. Research and independent decisions may proceed concurrently.
 3. **Record material choices as native Decision sub-issues.** State the exact question, available options, benefits/costs, evidence, constraints, recommended choice if justified, approver or authorized decision mechanism, and what work depends on the outcome. Nest under the owning issue or relevant design Task. Do not manufacture decisions for ordinary implementation details.
-4. **Resolve explicitly.** Record selected, rejected, and deferred outcomes with rationale and implementation consequences before closing the Decision. An operator's explicit instruction can resolve a choice within its scope; use the approved [GitHub Decision issue mechanism](references/decisions.md) when it applies. Outside that mechanism, do not infer approval from a recommendation, reaction, or closed issue. Never import another repository's voting rules or authorized-user list by default.
+4. **Resolve explicitly.** Record selected, rejected, and deferred outcomes with rationale and implementation consequences before closing the Decision. An operator's explicit instruction can resolve a choice within its scope; use the approved [GitHub Decision issue mechanism](references/decisions.md) when it applies, including its unchanged decider rules for delegated Decisions. Outside that mechanism, do not infer approval from a recommendation, reaction, or closed issue. Never import another repository's voting rules or authorized-user list by default.
 5. **Preserve progress where blocked.** Continue research or other work that is genuinely independent of an unresolved Decision; add native blocking links only for the affected units. Stop dependent design or implementation at the approval boundary.
 
 ## Hierarchical implementation planning
@@ -44,10 +44,10 @@ The operator can request either mode. Reuse existing issues before creating dupl
 
 Complete **one independently verifiable implementation unit at a time**, regardless of execution autonomy:
 
-1. Re-read the selected Task, its prerequisites and relevant decisions; ensure the unit is ready and authorized.
+1. Re-read the selected Task, its prerequisites and relevant decisions; ensure the unit is ready and authorized. Recheck any live grant using [assignment-based delegation](references/delegation.md).
 2. Implement only its bounded outcome, following local code and review conventions.
 3. Run focused tests plus required project validation/CI. Repair failures within scope; inspect unrelated/protected state for unintended changes.
-4. Integrate and merge only when authorized and repository review/protection checks pass. Never bypass approvals or treat a green check as authority for deployment, publication, destructive operations, or other gated effects.
+4. Integrate and merge only when authorized and repository review/protection checks pass; apply the [delegated review contract](references/delegation.md) when relevant. Never bypass approvals or treat a green check as authority for deployment, publication, destructive operations, or other gated effects.
 5. Reconcile the Task, PR links, actual verification evidence, native dependencies, relevant durable documentation, and parent progress. Close only when acceptance is evidenced. Report any remaining limitation.
 
 ### Execution autonomy modes
