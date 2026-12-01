@@ -268,3 +268,60 @@ test('invalid prefix and unexpected arguments fail closed', t => {
   assert.equal(f.run({}, ['--help']).status, 0);
   assert.equal(f.installs().length, 0);
 });
+
+test('singleton-array metadata supports fresh install and idempotent rerun', t => {
+  const f = fixture(t);
+  const extra = { MOCK_METADATA: JSON.stringify([JSON.parse(metadata())]) };
+  const first = f.run(extra);
+  assert.equal(first.status, 0, first.stderr);
+  assert.equal(f.version(), '1.1.0');
+  assert.equal(f.installs()[0].at(-1), '@getpaseo/cli@1.1.0');
+  const second = f.run(extra);
+  assert.equal(second.status, 0, second.stderr);
+  assert.match(second.stdout, /No update needed/);
+  assert.equal(f.installs().length, 1);
+});
+
+test('singleton-array upgrade retains stricter age and stopped-daemon guards', t => {
+  const f = fixture(t);
+  f.seed('1.0.0');
+  const extra = { MOCK_METADATA: JSON.stringify([JSON.parse(metadata())]), MOCK_AGE: '10' };
+  const blocked = f.run({ ...extra, MOCK_STATUS: 'running' });
+  assert.notEqual(blocked.status, 0);
+  assert.equal(f.version(), '1.0.0');
+  assert.equal(f.installs().length, 0);
+  const updated = f.run(extra);
+  assert.equal(updated.status, 0, updated.stderr);
+  assert.equal(f.version(), '1.1.0');
+  assert.equal(f.installs().length, 1);
+  assert.ok(f.installs()[0].includes('--min-release-age=10'));
+  assert.equal(f.installs()[0].at(-1), '@getpaseo/cli@1.1.0');
+});
+
+test('singleton-array metadata cannot bypass the release-age cutoff', t => {
+  const f = fixture(t);
+  const result = f.run({ MOCK_METADATA: JSON.stringify([JSON.parse(metadata(['1.2.0']))]) });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /eligible stable Paseo release/);
+  assert.equal(f.installs().length, 0);
+});
+
+for (const [label, value] of [
+  ['empty array', []],
+  ['multiple objects', [JSON.parse(metadata()), JSON.parse(metadata())]],
+  ['nested array', [[JSON.parse(metadata())]]],
+  ['null element', [null]],
+  ['scalar element', ['metadata']],
+  ['missing fields', [{}]],
+] as const) {
+  test(`rejects ${label} metadata without installing or updating`, t => {
+    const f = fixture(t);
+    const extra = { MOCK_METADATA: JSON.stringify(value) };
+    assert.notEqual(f.run(extra).status, 0);
+    assert.equal(f.installs().length, 0);
+    f.seed('1.0.0');
+    assert.notEqual(f.run(extra).status, 0);
+    assert.equal(f.version(), '1.0.0');
+    assert.equal(f.installs().length, 0);
+  });
+}
