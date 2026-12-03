@@ -120,3 +120,25 @@ test('discussion screening is linked at required transitions and distributed wit
   assert.ok(entry?.managed_files.includes(reference));
   assert.ok(read('knowledge/issue-lifecycle.md').includes('/blob/main/' + path));
 });
+
+test('native planning-status lifecycle is portable, evidence-backed, and bounded', () => {
+  const skill = read('skills/issue-lifecycle/SKILL.md');
+  const readiness = read('skills/issue-lifecycle/references/task-readiness.md');
+  for (const phrase of [
+    '### Native planning status',
+    'read the scoped issue before a meaningful transition',
+    'then read back the result',
+    'Do not hard-code organization-specific IDs',
+    'Status neither authorizes work nor overrides dependencies',
+    'approved or merged partial change returns to **In progress**',
+    'auto-closed by a linked PR, explicitly reopen it',
+    'never bulk-reclassify a backlog',
+  ]) assert.ok(skill.includes(phrase), `missing planning-status safeguard: ${phrase}`);
+  for (const phrase of [
+    'Native planning status:',
+    'Status reconciliation at handoff',
+    'A merged PR alone does not prove Done',
+    'Preserve a parent\'s actual state',
+  ]) assert.ok(readiness.includes(phrase), `missing readiness status safeguard: ${phrase}`);
+  assert.ok(read('knowledge/issue-lifecycle.md').includes('/blob/main/skills/issue-lifecycle/SKILL.md'));
+});
