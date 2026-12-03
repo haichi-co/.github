@@ -14,6 +14,7 @@ Before marking an implementation Task ready, confirm:
 - **Acceptance:** Concrete, falsifiable conditions that an independent reviewer can assess.
 - **Verification:** Exact existing test commands or reproducible checks when known; otherwise explicit observable/manual validation. Include relevant regression checks and CI requirements.
 - **Completion:** How to reconcile the PR, issue state, parent acceptance and durable documentation. Include rollback or safe recovery when modifying irreversible or production state.
+- **Native planning status:** When available, identify the current supported status and the evidence-backed transition for this leaf: accepted/scheduled work is Todo, started work is In progress, a verified review handoff is In review, and only fully accepted completed work is Done. State fallback behavior if the capability is unavailable; do not substitute labels or let status override dependencies and approval gates.
 
 If any indispensable item is missing, research the unknown, raise a Decision for a consequential choice, or split the Task. Do not mask an unclear architecture behind a broad instruction such as "implement the backend."
 
@@ -67,3 +68,7 @@ Before creating or assigning a batch of leaves, verify that:
 5. Near-term work is detailed enough to execute; distant speculative work remains at outcome level until more evidence exists.
 
 When execution uncovers a missing design constraint, stop that leaf, update its issue and dependencies, and refine the plan rather than silently making a high-impact decision.
+
+## Status reconciliation at handoff
+
+Read back the scoped issue after setting a native status. A merged PR alone does not prove Done: reopen an incomplete auto-closed issue at the evidence-supported open status, and return an approved partial implementation to In progress. Preserve a parent's actual state rather than deriving it from child counts. Do not reclassify unrelated issues, and retain normal open/closed semantics if native status is unavailable.

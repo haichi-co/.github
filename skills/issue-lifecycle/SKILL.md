@@ -51,6 +51,17 @@ Complete **one independently verifiable implementation unit at a time**, regardl
 4. Refresh [discussion screening](references/discussion-screening.md) before integration. Integrate and merge only when authorized and repository review/protection checks pass; apply the [delegated review contract](references/delegation.md) when relevant. Never bypass approvals or treat a green check as authority for deployment, publication, destructive operations, or other gated effects.
 5. Reconcile the Task, PR links, actual verification evidence, native dependencies, relevant durable documentation, and parent progress. Refresh [discussion screening](references/discussion-screening.md) before closure or handoff to the next dependent unit. Close only when acceptance is evidenced. Report any remaining limitation.
 
+### Native planning status
+
+When the repository supports GitHub native issue status, treat it as current planning metadata rather than a parallel label system. Discover the available values and read the scoped issue before a meaningful transition; use the API-supported name or ID, then read back the result. Do not hard-code organization-specific IDs, assume every repository has the capability, or overwrite another actor's deliberate status.
+
+- **Backlog** is untriaged, deferred, or not yet selected; **Todo** is accepted and scheduled but not started. Native dependencies still determine whether planned work is executable.
+- Set **In progress** only when actual research, planning, implementation, or verification begins, and retain it while an activation or acceptance gate remains.
+- Set **In review** only for a concrete, verified handoff awaiting review. An approved or merged partial change returns to **In progress** until the issue's remaining acceptance work is complete.
+- Set **Done** only after full acceptance is evidenced and close as completed. Use **Not planned** or **Duplicate** only for an explicit valid disposition; record the duplicate target when applicable.
+
+Status neither authorizes work nor overrides dependencies, decisions, owner gates, or ordinary open/closed semantics. Use a closing keyword only when the linked PR truly completes the issue; otherwise use a non-closing reference and verify the resulting link, state, and status. If an incomplete issue is auto-closed by a linked PR, explicitly reopen it at the evidence-supported open status where supported. When native status is unavailable, report that capability gap and preserve normal issue semantics without inventing replacement labels. Reconcile only the scoped work at meaningful events; never bulk-reclassify a backlog or close/reopen unrelated issues.
+
 ### Execution autonomy modes
 
 **Default — incremental:** After one verified unit, stop and report its result and the single next eligible action.
